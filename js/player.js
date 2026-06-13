@@ -79,7 +79,17 @@ export function bindControls(contentEl, slotEl, index, { onOpenModal, onRemoveSl
 
     fullscreenBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        (slotEl.requestFullscreen ?? slotEl.webkitRequestFullscreen ?? slotEl.msRequestFullscreen)?.call(slotEl);
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+            (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document);
+        } else {
+            (slotEl.requestFullscreen ?? slotEl.webkitRequestFullscreen)?.call(slotEl);
+        }
+    });
+
+    slotEl.addEventListener('fullscreenchange', () => {
+        const isFs = document.fullscreenElement === slotEl;
+        swapIcon(fullscreenBtn, isFs ? 'minimize' : 'maximize');
+        fullscreenBtn.title = isFs ? 'Exit Full Screen' : 'Full Screen Slot';
     });
 
     minimizeBtn.addEventListener('click', (e) => {

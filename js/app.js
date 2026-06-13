@@ -3,6 +3,7 @@ import { renderGrid } from './grid.js';
 import { initModal } from './modal.js';
 import { generateShareLink, showToast } from './share.js';
 import { initTimingPanel } from './timing.js';
+import { showConfirm } from './confirm-modal.js';
 
 // DOM references
 const videoGrid        = document.getElementById('video-grid');
@@ -72,12 +73,13 @@ const modal = initModal(
 // Header controls
 btnAddSlot.addEventListener('click', addNewSlot);
 btnShare.addEventListener('click', () => generateShareLink(toastEl));
-btnClear.addEventListener('click', () => {
-    if (confirm('Are you sure you want to clear all videos?')) clearGrid();
-});
+btnClear.addEventListener('click', () => showConfirm(clearGrid));
 presetButtons.forEach(btn => {
     btn.addEventListener('click', () => setGridPreset(parseInt(btn.getAttribute('data-preset'), 10)));
 });
+
+// Re-render on orientation change so preset active states stay in sync
+window.addEventListener('orientationchange', () => setTimeout(render, 100));
 
 // Init
 initTimingPanel();
