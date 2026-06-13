@@ -19,7 +19,10 @@ const btnClear         = document.getElementById('btn-clear');
 function render() {
     renderGrid(videoGrid, state.slots, {
         onOpenModal:  (index, id) => modal.open(index, id),
-        onRemoveSlot: removeSlot,
+        onRemoveSlot: (index) => showConfirm(
+            () => removeSlot(index),
+            { title: 'Remove this slot?', message: 'This video slot will be removed from the grid.', confirmLabel: 'Remove' }
+        ),
         onAddSlot:    addNewSlot,
         presetButtons,
     });
@@ -62,7 +65,7 @@ const modal = initModal(
         btnModalCancel: document.getElementById('btn-modal-cancel'),
         urlForm:        document.getElementById('url-form'),
         targetSlotInput: document.getElementById('target-slot-index'),
-        youtubeUrlInput: document.getElementById('video-url-input'),
+        videoUrlInput: document.getElementById('video-url-input'),
     },
     {
         onSubmit:  (index, videoId) => { state.slots[index].id = videoId; saveState(); render(); },

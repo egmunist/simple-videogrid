@@ -1,6 +1,8 @@
-const overlay   = document.getElementById('confirm-modal');
-const btnOk     = document.getElementById('btn-confirm-ok');
-const btnCancel = document.getElementById('btn-confirm-cancel');
+const overlay    = document.getElementById('confirm-modal');
+const btnOk      = document.getElementById('btn-confirm-ok');
+const btnCancel  = document.getElementById('btn-confirm-cancel');
+const titleText  = document.getElementById('confirm-title-text');
+const messageEl  = document.getElementById('confirm-message');
 
 let pendingCallback = null;
 
@@ -9,8 +11,15 @@ function close() {
     pendingCallback = null;
 }
 
-export function showConfirm(onConfirm) {
-    pendingCallback = onConfirm;
+export function showConfirm(onConfirm, {
+    title        = 'Clear all videos?',
+    message      = 'All videos will be removed from the grid. This cannot be undone.',
+    confirmLabel = 'Clear All',
+} = {}) {
+    titleText.textContent  = title;
+    messageEl.textContent  = message;
+    btnOk.textContent      = confirmLabel;
+    pendingCallback        = onConfirm;
     overlay.classList.add('active');
     btnOk.focus();
 }

@@ -1,29 +1,29 @@
-import { extractYouTubeId } from './utils.js';
+import { extractVideoId } from './utils.js';
 
 export function initModal(elements, { onSubmit, showToast }) {
-    const { urlModal, modalCloseBtn, btnModalCancel, urlForm, targetSlotInput, youtubeUrlInput } = elements;
+    const { urlModal, modalCloseBtn, btnModalCancel, urlForm, targetSlotInput, videoUrlInput } = elements;
 
     function open(slotIndex, currentId = null) {
         targetSlotInput.value = slotIndex;
-        youtubeUrlInput.value = currentId ? `https://www.youtube.com/watch?v=${currentId}` : '';
+        videoUrlInput.value = currentId ? `https://www.youtube.com/watch?v=${currentId}` : '';
         urlModal.classList.add('active');
-        setTimeout(() => youtubeUrlInput.focus(), 50);
+        setTimeout(() => videoUrlInput.focus(), 50);
     }
 
     function close() {
         urlModal.classList.remove('active');
-        youtubeUrlInput.value = '';
+        videoUrlInput.value = '';
     }
 
     urlForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const index   = parseInt(targetSlotInput.value, 10);
-        const videoId = extractYouTubeId(youtubeUrlInput.value);
+        const videoId = extractVideoId(videoUrlInput.value);
         if (videoId) {
             onSubmit(index, videoId);
             close();
         } else {
-            showToast('Invalid YouTube URL or Video ID. Please check and try again.');
+            showToast('Invalid video URL or ID. Please check and try again.');
         }
     });
 

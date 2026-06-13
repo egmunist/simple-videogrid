@@ -1,8 +1,8 @@
 const STORAGE_KEY = 'streamgrid_state';
-const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+const VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
 
 function sanitizeId(id) {
-    return typeof id === 'string' && YT_ID_RE.test(id) ? id : null;
+    return typeof id === 'string' && VIDEO_ID_RE.test(id) ? id : null;
 }
 
 export const state = { slots: [] };

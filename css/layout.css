@@ -160,8 +160,18 @@
     gap: 0.5rem;
 }
 
-/* Portrait mobile: icon-only action buttons to avoid squeezing */
+/* Portrait mobile: center header, icon-only action buttons */
 @media (max-width: 767px) and (orientation: portrait) {
+    .app-header {
+        align-items: center;
+        text-align: center;
+    }
+
+    .controls-panel {
+        justify-content: center;
+        width: 100%;
+    }
+
     .btn-label {
         display: none;
     }

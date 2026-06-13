@@ -148,15 +148,11 @@
     justify-content: center;
     cursor: pointer;
     z-index: 10;
-    opacity: 0;
+    opacity: 0.65;
     transition: opacity var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
 }
 
-.video-slot:hover .remove-slot-btn {
-    opacity: 0.75;
-}
-
-.video-slot:hover .remove-slot-btn:hover {
+.remove-slot-btn:hover {
     opacity: 1;
     color: var(--danger);
     transform: scale(1.15);
