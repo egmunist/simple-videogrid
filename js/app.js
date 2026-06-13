@@ -1,9 +1,10 @@
 import { state, saveState, loadState } from './state.js';
-import { renderGrid } from './grid.js';
+import { renderGrid, MAX_SLOTS } from './grid.js';
 import { initModal } from './modal.js';
 import { generateShareLink, showToast } from './share.js';
 import { initTimingPanel } from './timing.js';
 import { showConfirm } from './confirm-modal.js';
+import { sendCommand, extractVideoId } from './utils.js';
 
 // DOM references
 const videoGrid        = document.getElementById('video-grid');
@@ -12,8 +13,12 @@ const activeCountBadge = document.getElementById('active-count');
 const toastEl          = document.getElementById('toast-notification');
 const presetButtons    = document.querySelectorAll('.preset-btn');
 const btnAddSlot       = document.getElementById('btn-add-slot');
+const btnPauseAll      = document.getElementById('btn-pause-all');
 const btnShare         = document.getElementById('btn-share');
 const btnClear         = document.getElementById('btn-clear');
+
+// Forced column count (set by 2×4 / 2×6 presets, cleared on manual slot changes)
+let forcedCols = 0;
 
 // Central render — called after every state mutation
 function render() {
@@ -24,14 +29,39 @@ function render() {
             { title: 'Remove this slot?', message: 'This video slot will be removed from the grid.', confirmLabel: 'Remove' }
         ),
         onAddSlot:    addNewSlot,
+        onPasteSlot:  async (index) => {
+            try {
+                const text    = await navigator.clipboard.readText();
+                const videoId = extractVideoId(text);
+                if (videoId) {
+                    state.slots[index].id = videoId;
+                    saveState();
+                    render();
+                } else {
+                    showToast(toastEl, 'Invalid video URL or ID. Please check and try again.');
+                }
+            } catch {
+                showToast(toastEl, 'Could not access clipboard. Please paste manually.');
+            }
+        },
+        onReorder:    (from, to) => {
+            const [moved] = state.slots.splice(from, 1);
+            state.slots.splice(to, 0, moved);
+            saveState();
+            slotCountBadge.textContent   = state.slots.length;
+            activeCountBadge.textContent = state.slots.filter(s => s.id !== null).length;
+        },
+        forcedCols,
         presetButtons,
     });
-    slotCountBadge.textContent  = state.slots.length;
+    slotCountBadge.textContent   = state.slots.length;
     activeCountBadge.textContent = state.slots.filter(s => s.id !== null).length;
 }
 
 // Grid mutations
 function addNewSlot() {
+    if (state.slots.length >= MAX_SLOTS) return;
+    forcedCols = 0;
     state.slots.push({ id: null });
     saveState();
     render();
@@ -45,13 +75,8 @@ function removeSlot(index) {
     }
 }
 
-function clearGrid() {
-    state.slots.forEach(s => { s.id = null; });
-    saveState();
-    render();
-}
-
-function setGridPreset(size) {
+function setGridPreset(size, cols = 0) {
+    forcedCols = cols;
     state.slots = Array.from({ length: size }, () => ({ id: null }));
     saveState();
     render();
@@ -60,12 +85,12 @@ function setGridPreset(size) {
 // Modal
 const modal = initModal(
     {
-        urlModal:       document.getElementById('url-modal'),
-        modalCloseBtn:  document.getElementById('modal-close'),
-        btnModalCancel: document.getElementById('btn-modal-cancel'),
-        urlForm:        document.getElementById('url-form'),
+        urlModal:        document.getElementById('url-modal'),
+        modalCloseBtn:   document.getElementById('modal-close'),
+        btnModalCancel:  document.getElementById('btn-modal-cancel'),
+        urlForm:         document.getElementById('url-form'),
         targetSlotInput: document.getElementById('target-slot-index'),
-        videoUrlInput: document.getElementById('video-url-input'),
+        videoUrlInput:   document.getElementById('video-url-input'),
     },
     {
         onSubmit:  (index, videoId) => { state.slots[index].id = videoId; saveState(); render(); },
@@ -73,12 +98,74 @@ const modal = initModal(
     }
 );
 
+function swapBtnIcon(btn, iconName) {
+    btn.querySelector('i, svg').outerHTML = `<i data-lucide="${iconName}"></i>`;
+    lucide.createIcons({ nodes: [btn] });
+}
+
+// Pause / Play All toggle
+let allPaused = false;
+
+function syncPauseBtn() {
+    const label = btnPauseAll.querySelector('.btn-label');
+    swapBtnIcon(btnPauseAll, allPaused ? 'play' : 'pause');
+    label.textContent = allPaused ? ' Play All'       : ' Pause All';
+    btnPauseAll.title = allPaused ? 'Play all videos' : 'Pause all videos';
+}
+
+btnPauseAll.addEventListener('click', () => {
+    allPaused = !allPaused;
+    videoGrid.querySelectorAll('iframe').forEach(iframe =>
+        sendCommand(iframe, allPaused ? 'pauseVideo' : 'playVideo')
+    );
+    syncPauseBtn();
+});
+
+// Clear All / Restore All
+const RESTORE_KEY = 'catvtv_restore_snapshot';
+
+function clearGrid() {
+    const snapshot = state.slots.map(s => ({ ...s }));
+    sessionStorage.setItem(RESTORE_KEY, JSON.stringify(snapshot));
+    state.slots = [{ id: null }];
+    saveState();
+    render();
+    setClearMode('restore');
+}
+
+function restoreGrid() {
+    const raw = sessionStorage.getItem(RESTORE_KEY);
+    if (!raw) return;
+    sessionStorage.removeItem(RESTORE_KEY);
+    state.slots = JSON.parse(raw);
+    saveState();
+    render();
+    setClearMode('clear');
+}
+
+function setClearMode(mode) {
+    const label = btnClear.querySelector('.btn-label');
+    if (mode === 'restore') {
+        swapBtnIcon(btnClear, 'rotate-ccw');
+        label.textContent = ' Restore All';
+        btnClear.title    = 'Restore cleared videos';
+        btnClear.onclick  = restoreGrid;
+    } else {
+        swapBtnIcon(btnClear, 'trash-2');
+        label.textContent = ' Clear All';
+        btnClear.title    = 'Clear all videos and resets layout';
+        btnClear.onclick  = () => showConfirm(clearGrid);
+    }
+}
+
 // Header controls
 btnAddSlot.addEventListener('click', addNewSlot);
 btnShare.addEventListener('click', () => generateShareLink(toastEl));
-btnClear.addEventListener('click', () => showConfirm(clearGrid));
 presetButtons.forEach(btn => {
-    btn.addEventListener('click', () => setGridPreset(parseInt(btn.getAttribute('data-preset'), 10)));
+    btn.addEventListener('click', () => setGridPreset(
+        parseInt(btn.getAttribute('data-preset'), 10),
+        parseInt(btn.getAttribute('data-cols') || '0', 10),
+    ));
 });
 
 // Re-render on orientation change so preset active states stay in sync
@@ -88,3 +175,4 @@ window.addEventListener('orientationchange', () => setTimeout(render, 100));
 initTimingPanel();
 loadState();
 render();
+setClearMode(sessionStorage.getItem(RESTORE_KEY) ? 'restore' : 'clear');
