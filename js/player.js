@@ -5,7 +5,7 @@ function swapIcon(btn, iconName) {
     lucide.createIcons({ nodes: [btn] });
 }
 
-export function bindControls(contentEl, slotEl, index, { onOpenModal, onRemoveSlot }) {
+export function bindControls(contentEl, slotEl, { onOpenModal, onRemoveSlot }) {
     const iframe        = contentEl.querySelector('iframe');
     const playPauseBtn  = contentEl.querySelector('.btn-play-pause');
     const muteBtn       = contentEl.querySelector('.btn-mute');
@@ -74,7 +74,7 @@ export function bindControls(contentEl, slotEl, index, { onOpenModal, onRemoveSl
 
     editBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        onOpenModal(index, iframe.src.match(/embed\/([a-zA-Z0-9_-]{11})/)?.[1] ?? null);
+        onOpenModal(iframe.src.match(/embed\/([a-zA-Z0-9_-]{11})/)?.[1] ?? null);
     });
 
     fullscreenBtn.addEventListener('click', (e) => {
@@ -86,11 +86,41 @@ export function bindControls(contentEl, slotEl, index, { onOpenModal, onRemoveSl
         }
     });
 
-    slotEl.addEventListener('fullscreenchange', () => {
-        const isFs = document.fullscreenElement === slotEl;
+    const bottomBar = contentEl.querySelector('.slot-bottom-bar');
+    let hideBarTimer = null;
+
+    function showBar() {
+        bottomBar.classList.remove('bar-hidden');
+        slotEl.classList.remove('cursor-hidden');
+        clearTimeout(hideBarTimer);
+        hideBarTimer = setTimeout(() => {
+            const isFs = document.fullscreenElement === slotEl || document.webkitFullscreenElement === slotEl;
+            if (isFs) {
+                bottomBar.classList.add('bar-hidden');
+                slotEl.classList.add('cursor-hidden');
+            }
+        }, 3000);
+    }
+
+    function onFsChange() {
+        const isFs = document.fullscreenElement === slotEl || document.webkitFullscreenElement === slotEl;
         swapIcon(fullscreenBtn, isFs ? 'minimize' : 'maximize');
         fullscreenBtn.title = isFs ? 'Exit Full Screen' : 'Full Screen Slot';
-    });
+        if (isFs) {
+            showBar();
+            slotEl.addEventListener('mousemove', showBar);
+            slotEl.addEventListener('touchstart', showBar, { passive: true });
+        } else {
+            clearTimeout(hideBarTimer);
+            slotEl.removeEventListener('mousemove', showBar);
+            slotEl.removeEventListener('touchstart', showBar);
+            bottomBar.classList.remove('bar-hidden');
+            slotEl.classList.remove('cursor-hidden');
+        }
+    }
+
+    slotEl.addEventListener('fullscreenchange', onFsChange);
+    slotEl.addEventListener('webkitfullscreenchange', onFsChange);
 
     minimizeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -102,7 +132,7 @@ export function bindControls(contentEl, slotEl, index, { onOpenModal, onRemoveSl
     if (removeBtn) {
         removeBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            onRemoveSlot(index);
+            onRemoveSlot();
         });
     }
 }

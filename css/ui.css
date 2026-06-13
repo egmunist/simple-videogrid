@@ -31,26 +31,58 @@
 
 .preset-btn {
     background: transparent;
-    border: none;
+    border: 1px solid transparent;
     color: var(--text-muted);
-    padding: 0.4rem 0.8rem;
+    padding: 0.45rem 0.6rem;
     border-radius: calc(var(--radius-md) - 2px);
     font-family: inherit;
-    font-size: 0.85rem;
-    font-weight: 600;
     cursor: pointer;
     transition: var(--transition-fast);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    min-width: 36px;
+}
+
+.preset-icon {
+    width: 22px;
+    height: 22px;
+    display: block;
+    background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.5px);
+    background-repeat: repeat;
+    background-size: calc(22px / var(--gi-cols)) calc(22px / var(--gi-rows));
+    background-position: calc(11px / var(--gi-cols)) calc(11px / var(--gi-rows));
+    opacity: 0.45;
+    transition: opacity var(--transition-fast);
+}
+
+.preset-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    line-height: 1;
 }
 
 .preset-btn:hover {
     color: var(--text-main);
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.preset-btn:hover .preset-icon {
+    opacity: 0.85;
 }
 
 .preset-btn.active {
-    color: var(--text-main);
+    color: white;
     background: var(--primary);
     box-shadow: 0 0 10px var(--primary-glow);
+    border-color: rgba(99, 102, 241, 0.5);
+}
+
+.preset-btn.active .preset-icon {
+    opacity: 1;
 }
 
 .btn-primary {
@@ -187,7 +219,7 @@
     width: 100%;
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid var(--border-color);
-    padding: 0.85rem 1rem 0.85rem 2.75rem;
+    padding: 0.85rem 2.75rem 0.85rem 2.75rem;
     border-radius: var(--radius-md);
     color: white;
     font-family: inherit;
@@ -216,6 +248,32 @@
 
 .input-wrapper input:focus + .input-icon {
     color: var(--primary);
+}
+
+.btn-paste-url {
+    position: absolute;
+    right: 0.6rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0.3rem;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    transition: var(--transition-fast);
+}
+
+.btn-paste-url:hover {
+    color: var(--primary);
+    background: rgba(99, 102, 241, 0.1);
+}
+
+.btn-paste-url i {
+    width: 16px;
+    height: 16px;
 }
 
 .modal-actions {

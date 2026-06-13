@@ -2,6 +2,18 @@ import { extractVideoId } from './utils.js';
 
 export function initModal(elements, { onSubmit, showToast }) {
     const { urlModal, modalCloseBtn, btnModalCancel, urlForm, targetSlotInput, videoUrlInput } = elements;
+    const btnPasteUrl = document.getElementById('btn-paste-url');
+    if (btnPasteUrl) {
+        btnPasteUrl.addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                videoUrlInput.value = text;
+                videoUrlInput.focus();
+            } catch {
+                showToast('Could not access clipboard. Please paste manually.');
+            }
+        });
+    }
 
     function open(slotIndex, currentId = null) {
         targetSlotInput.value = slotIndex;

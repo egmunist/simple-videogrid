@@ -1,6 +1,6 @@
 # CatWindowTV
 
-Watch multiple YouTube streams simultaneously in a customizable video grid.
+Watch multiple videos simultaneously in a customizable video grid.
 
 ## Running locally
 
@@ -24,7 +24,7 @@ js/
   player.js         Per-slot iframe controls (play/pause, mute, volume, fullscreen, minimize)
   modal.js          URL input modal open/close/submit
   share.js          Share link generation and toast notifications
-  utils.js          YouTube URL/ID parsing, postMessage helper (sendCommand)
+  utils.js          Video URL/ID parsing, postMessage helper (sendCommand)
 ```
 
 ## JS modules
@@ -61,4 +61,4 @@ Key components:
 | `.video-player` | `aspect-ratio: 16/9` container for the iframe. Hidden when slot is minimized. |
 | `.modal-overlay` | Fixed overlay, toggled with `.active`. Card animates in with `translateY + scale`. |
 | `.toast` | Fixed bottom notification, toggled with `.show`. Announced to screen readers via `aria-live="polite"`. |
-| `.timing-panel` | Full-bleed FIA WEC live timing panel, collapsible. |
+| `.timing-panel` | live timing panel, collapsible. |
