@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const videoGrid = document.getElementById('video-grid');
     const slotCountBadge = document.getElementById('slot-count');
     const activeCountBadge = document.getElementById('active-count');
-    
+
     // Modal Elements
     const urlModal = document.getElementById('url-modal');
     const modalCloseBtn = document.getElementById('modal-close');
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnAddSlot = document.getElementById('btn-add-slot');
     const btnShare = document.getElementById('btn-share');
     const btnClear = document.getElementById('btn-clear');
-    
+
     // Toast Element
     const toast = document.getElementById('toast-notification');
 
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateGridColumns() {
         columns = calculateColumns(slots.length);
         videoGrid.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
-        
+
         // Highlight corresponding preset button if it matches exactly
         presetButtons.forEach(btn => {
             const presetVal = parseInt(btn.getAttribute('data-preset'), 10);
@@ -99,13 +99,26 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         localStorage.setItem('streamgrid_state', JSON.stringify(state));
         updateStats();
+
+        // Dynamically update URL parameter for easy sharing
+        const videoIds = slots.map(s => s.id || '').join(',');
+        window.history.replaceState({}, document.title, `${window.location.pathname}?v=${videoIds}`);
     }
 
     function loadState() {
-        // 1. First, check for Share URL grid parameter
         const urlParams = new URLSearchParams(window.location.search);
+
+        // 1. Check for the new explicit URL parameter (?v=)
+        const vParam = urlParams.get('v');
+        if (vParam !== null) {
+            const ids = vParam.split(',');
+            slots = ids.map(id => ({ id: id === '' ? null : id }));
+            saveState(); // Update local storage and ensure URL matches
+            return;
+        }
+
+        // 2. Check for old Share URL parameter (?grid=) for backwards compatibility
         const sharedGrid = urlParams.get('grid');
-        
         if (sharedGrid) {
             try {
                 // Decode from Base64
@@ -113,9 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const parsedSlots = JSON.parse(decodedData);
                 if (Array.isArray(parsedSlots)) {
                     slots = parsedSlots;
-                    saveState();
-                    // Clear the URL parameter so refreshing doesn't overwrite future edits
-                    window.history.replaceState({}, document.title, window.location.pathname);
+                    saveState(); // Migrate to new ?v= format in URL & local storage
                     return;
                 }
             } catch (e) {
@@ -123,13 +134,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // 2. Check local storage
+        // 3. Check local storage
         const saved = localStorage.getItem('streamgrid_state');
         if (saved) {
             try {
                 const parsed = JSON.parse(saved);
                 if (parsed && Array.isArray(parsed.slots)) {
                     slots = parsed.slots;
+                    // Apply to URL so sharing works immediately on return
+                    const videoIds = slots.map(s => s.id || '').join(',');
+                    window.history.replaceState({}, document.title, `${window.location.pathname}?v=${videoIds}`);
                     return;
                 }
             } catch (e) {
@@ -137,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // 3. Fallback to default 2x2 empty grid
+        // 4. Fallback to default 2x2 empty grid
         initializeDefaultGrid();
     }
 
@@ -161,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
        ========================================================================== */
     function renderGrid() {
         videoGrid.innerHTML = '';
-        
+
         // Render current slots
         const showRemoveBtn = slots.length > 1;
 
@@ -169,10 +183,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const slotEl = document.createElement('div');
             slotEl.className = 'video-slot';
             slotEl.setAttribute('data-index', index);
-            
+
             const contentEl = document.createElement('div');
             contentEl.className = 'slot-content';
-            
+
             if (slot.id === null) {
                 // Empty state card
                 contentEl.innerHTML = `
@@ -193,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 contentEl.querySelector('.empty-state').addEventListener('click', () => {
                     openUrlModal(index);
                 });
-                
+
                 if (showRemoveBtn) {
                     contentEl.querySelector('.remove-slot-btn').addEventListener('click', (e) => {
                         e.stopPropagation();
@@ -205,44 +219,39 @@ document.addEventListener('DOMContentLoaded', () => {
                 contentEl.innerHTML = `
                     <div class="video-player">
                         <iframe 
-                            src="https://www.youtube-nocookie.com/embed/${slot.id}?autoplay=1&mute=0&enablejsapi=1&rel=0" 
-                            title="YouTube video player" 
+                            src="https://www.youtube-nocookie.com/embed/${slot.id}?autoplay=1&mute=1&enablejsapi=1&rel=0" 
+                            title="Loading..." 
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
                             referrerpolicy="strict-origin-when-cross-origin"
                             allowfullscreen>
                         </iframe>
                     </div>
-                    <div class="slot-overlay">
-                        <div class="overlay-header">
-                            <span class="video-title">YouTube Video</span>
-                            <div class="overlay-actions">
-                                <button class="overlay-btn btn-reload" title="Reload Video">
-                                    <i data-lucide="rotate-cw"></i>
-                                </button>
-                                <button class="overlay-btn btn-edit" title="Change Video URL">
-                                    <i data-lucide="edit-3"></i>
-                                </button>
-                                <button class="overlay-btn btn-fullscreen" title="Full Screen Slot">
-                                    <i data-lucide="maximize"></i>
-                                </button>
-                                <button class="overlay-btn btn-delete-video" title="Clear Video URL (keep slot)">
-                                    <i data-lucide="x-circle"></i>
-                                </button>
-                                ${showRemoveBtn ? `
-                                <button class="overlay-btn btn-remove-slot text-danger" title="Remove Slot from Grid">
-                                    <i data-lucide="trash-2"></i>
-                                </button>
-                                ` : ''}
-                            </div>
-                        </div>
-                        <div class="overlay-controls">
-                            <button class="overlay-btn btn-play-pause" title="Pause">
+                    <div class="slot-bottom-bar">
+                        <span class="video-title">Loading...</span>
+                        <div class="slot-actions">
+                            <button class="action-btn btn-play-pause" title="Pause">
                                 <i data-lucide="pause"></i>
                             </button>
                             <div class="slider-container">
-                                <i data-lucide="volume-2" class="slider-icon"></i>
-                                <input type="range" class="volume-slider" min="0" max="100" value="100" title="Volume">
+                                <button class="action-btn btn-mute" title="Unmute">
+                                    <i data-lucide="volume-x"></i>
+                                </button>
+                                <input type="range" class="volume-slider" min="0" max="100" value="0" title="Volume">
                             </div>
+                            <button class="action-btn btn-reload" title="Reload Video">
+                                <i data-lucide="rotate-cw"></i>
+                            </button>
+                            <button class="action-btn btn-edit" title="Change Video URL">
+                                <i data-lucide="edit-3"></i>
+                            </button>
+                            <button class="action-btn btn-fullscreen" title="Full Screen Slot">
+                                <i data-lucide="maximize"></i>
+                            </button>
+                            ${showRemoveBtn ? `
+                            <button class="action-btn text-danger btn-remove-slot" title="Remove Slot">
+                                <i data-lucide="trash-2"></i>
+                            </button>
+                            ` : ''}
                         </div>
                     </div>
                 `;
@@ -251,17 +260,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 const reloadBtn = contentEl.querySelector('.btn-reload');
                 const editBtn = contentEl.querySelector('.btn-edit');
                 const fullscreenBtn = contentEl.querySelector('.btn-fullscreen');
-                const deleteBtn = contentEl.querySelector('.btn-delete-video');
                 const playPauseBtn = contentEl.querySelector('.btn-play-pause');
                 const volumeSlider = contentEl.querySelector('.volume-slider');
                 const iframe = contentEl.querySelector('iframe');
-                
+
                 let removeSlotBtn = null;
                 if (showRemoveBtn) {
                     removeSlotBtn = contentEl.querySelector('.btn-remove-slot');
                 }
 
                 let isPlaying = true;
+                let isMuted = true;
+                let lastVolume = 100;
+
+                const muteBtn = contentEl.querySelector('.btn-mute');
 
                 playPauseBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -286,9 +298,48 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 }
 
+                muteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (isMuted) {
+                        iframe.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}', '*');
+                        muteBtn.innerHTML = '<i data-lucide="volume-2"></i>';
+                        muteBtn.title = "Mute";
+                        volumeSlider.value = lastVolume;
+                        iframe.contentWindow.postMessage(JSON.stringify({
+                            event: 'command',
+                            func: 'setVolume',
+                            args: [lastVolume]
+                        }), '*');
+                        isMuted = false;
+                    } else {
+                        iframe.contentWindow.postMessage('{"event":"command","func":"mute","args":""}', '*');
+                        muteBtn.innerHTML = '<i data-lucide="volume-x"></i>';
+                        muteBtn.title = "Unmute";
+                        volumeSlider.value = 0;
+                        isMuted = true;
+                    }
+                    lucide.createIcons();
+                });
+
                 volumeSlider.addEventListener('input', (e) => {
                     e.stopPropagation();
                     const vol = e.target.value;
+                    if (isMuted && vol > 0) {
+                        isMuted = false;
+                        muteBtn.innerHTML = '<i data-lucide="volume-2"></i>';
+                        muteBtn.title = "Mute";
+                        iframe.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}', '*');
+                        lucide.createIcons();
+                    }
+                    if (vol == 0 && !isMuted) {
+                        isMuted = true;
+                        muteBtn.innerHTML = '<i data-lucide="volume-x"></i>';
+                        muteBtn.title = "Unmute";
+                        iframe.contentWindow.postMessage('{"event":"command","func":"mute","args":""}', '*');
+                        lucide.createIcons();
+                    }
+                    if (vol > 0) lastVolume = vol;
+
                     iframe.contentWindow.postMessage(JSON.stringify({
                         event: 'command',
                         func: 'setVolume',
@@ -318,17 +369,33 @@ document.addEventListener('DOMContentLoaded', () => {
                         slotEl.msRequestFullscreen();
                     }
                 });
-
-                deleteBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    slots[index].id = null;
-                    saveState();
-                    renderGrid();
-                });
             }
 
             slotEl.appendChild(contentEl);
             videoGrid.appendChild(slotEl);
+
+            if (slot.id !== null) {
+                // Fetch dynamic title
+                fetch(`https://noembed.com/embed?dataType=json&url=https://www.youtube.com/watch?v=${slot.id}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data && data.title) {
+                            const iframe = contentEl.querySelector('iframe');
+                            const titleSpan = contentEl.querySelector('.video-title');
+                            if (iframe) iframe.title = data.title;
+                            if (titleSpan) {
+                                titleSpan.textContent = data.title;
+                                titleSpan.title = data.title; // Tooltip for full title
+                            }
+                        }
+                    })
+                    .catch(err => {
+                        const titleSpan = contentEl.querySelector('.video-title');
+                        if (titleSpan && titleSpan.textContent === "Loading...") {
+                            titleSpan.textContent = "YouTube Video";
+                        }
+                    });
+            }
         });
 
         // Append the Dynamic "+" card at the end of the grid
@@ -422,11 +489,9 @@ document.addEventListener('DOMContentLoaded', () => {
        Share Wall Feature
        ========================================================================== */
     function generateShareLink() {
-        // Encode state into Base64
-        const serialized = JSON.stringify(slots);
-        const encoded = btoa(serialized);
-        const shareUrl = `${window.location.origin}${window.location.pathname}?grid=${encoded}`;
-        
+        // The URL is automatically kept in sync via saveState()
+        const shareUrl = window.location.href;
+
         navigator.clipboard.writeText(shareUrl).then(() => {
             showToast("Copied shareable grid link to clipboard!");
         }).catch(err => {
@@ -449,7 +514,16 @@ document.addEventListener('DOMContentLoaded', () => {
        ========================================================================== */
     // Add slot button
     btnAddSlot.addEventListener('click', addNewSlot);
-    
+
+    // Timing panel minimize
+    const timingPanel = document.getElementById('timing-panel');
+    const timingHeader = document.getElementById('timing-header');
+    if (timingHeader && timingPanel) {
+        timingHeader.addEventListener('click', () => {
+            timingPanel.classList.toggle('minimized');
+        });
+    }
+
     // Clear grid button
     btnClear.addEventListener('click', () => {
         if (confirm("Are you sure you want to clear all videos?")) {
@@ -482,8 +556,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Close modal on Escape key press
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && urlModal.classList.contains('active')) {
-            closeUrlModal();
+        if (e.key === 'Escape') {
+            if (urlModal.classList.contains('active')) {
+                closeUrlModal();
+            }
         }
     });
 
