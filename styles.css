@@ -346,6 +346,7 @@ body {
 }
 
 /* Slot States */
+
 .slot-content {
     width: 100%;
     flex: 1;
@@ -478,6 +479,27 @@ body {
     padding: 0.75rem 1rem;
     background: rgba(18, 20, 29, 0.8);
     border-top: 1px solid var(--border-color);
+}
+
+.video-slot.slot-minimized {
+    transform: none !important;
+    align-self: start;
+}
+
+.video-slot.slot-minimized .slot-content {
+    flex: 0 0 auto;
+}
+
+.video-slot.slot-minimized .video-player {
+    display: none;
+}
+
+.btn-minimize-slot svg {
+    transition: transform 0.2s ease;
+}
+
+.btn-minimize-slot.rotated svg {
+    transform: rotate(180deg);
 }
 
 .video-title {

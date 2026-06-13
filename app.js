@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnModalCancel = document.getElementById('btn-modal-cancel');
     const urlForm = document.getElementById('url-form');
     const targetSlotInput = document.getElementById('target-slot-index');
-    const youtubeUrlInput = document.getElementById('youtube-url-input');
+    const youtubeUrlInput = document.getElementById('video-url-input');
 
     // Header Controls
     const presetButtons = document.querySelectorAll('.preset-btn');
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <i data-lucide="plus"></i>
                         </div>
                         <h4>Empty Video Slot</h4>
-                        <p>Click to load YouTube stream</p>
+                        <p>Click to add stream</p>
                     </div>
                 `;
                 // Open modal on click
@@ -227,6 +227,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         </iframe>
                     </div>
                     <div class="slot-bottom-bar">
+                        <button class="action-btn btn-minimize-slot" title="Minimize">
+                            <i data-lucide="chevron-down"></i>
+                        </button>
                         <span class="video-title">Loading...</span>
                         <div class="slot-actions">
                             <button class="action-btn btn-play-pause" title="Pause">
@@ -368,6 +371,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else if (slotEl.msRequestFullscreen) { /* IE11 */
                         slotEl.msRequestFullscreen();
                     }
+                });
+
+                const minimizeBtn = contentEl.querySelector('.btn-minimize-slot');
+                minimizeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isMinimized = slotEl.classList.toggle('slot-minimized');
+                    minimizeBtn.classList.toggle('rotated', isMinimized);
+                    minimizeBtn.title = isMinimized ? 'Expand' : 'Minimize';
                 });
             }
 
