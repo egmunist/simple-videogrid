@@ -160,6 +160,17 @@
     gap: 0.5rem;
 }
 
+/* Portrait mobile: icon-only action buttons to avoid squeezing */
+@media (max-width: 767px) and (orientation: portrait) {
+    .btn-label {
+        display: none;
+    }
+
+    .action-buttons .btn {
+        padding: 0.6rem 0.75rem;
+    }
+}
+
 /* ==========================================================================
    Footer
    ========================================================================== */
