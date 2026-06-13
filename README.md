@@ -1,2 +1,2 @@
 # simple-videogrid
-Simple video gride viewer
+Simple video grid viewer
