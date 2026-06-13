@@ -1,4 +1,9 @@
 const STORAGE_KEY = 'streamgrid_state';
+const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+
+function sanitizeId(id) {
+    return typeof id === 'string' && YT_ID_RE.test(id) ? id : null;
+}
 
 export const state = { slots: [] };
 
@@ -17,7 +22,7 @@ export function loadState() {
 
     const vParam = urlParams.get('v');
     if (vParam !== null) {
-        state.slots = vParam.split(',').map(id => ({ id: id === '' ? null : id }));
+        state.slots = vParam.split(',').map(id => ({ id: sanitizeId(id) }));
         saveState();
         return;
     }
@@ -27,7 +32,7 @@ export function loadState() {
         try {
             const parsed = JSON.parse(atob(sharedGrid));
             if (Array.isArray(parsed)) {
-                state.slots = parsed;
+                state.slots = parsed.map(s => ({ id: sanitizeId(s?.id) }));
                 saveState();
                 return;
             }
