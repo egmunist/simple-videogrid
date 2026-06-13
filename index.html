@@ -45,26 +45,27 @@
             <!-- Dashboard Controls -->
             <div class="controls-panel">
                 <div class="control-group">
-                    <span class="control-label">Presets</span>
-                    <div class="btn-group">
-                        <button class="preset-btn" data-preset="1" id="preset-1x1" aria-label="1 by 1 Grid" style="--gi-cols:1;--gi-rows:1">
-                            <span class="preset-icon"></span><span class="preset-label">1×1</span>
+                    <span class="control-label">Grid Size</span>
+                    <div class="preset-input-group">
+                        <button class="btn btn-icon" id="btn-preset-minus" title="Decrease grid size" aria-label="Decrease grid size">
+                            <i data-lucide="minus" aria-hidden="true"></i>
                         </button>
-                        <button class="preset-btn active" data-preset="4" id="preset-2x2" aria-label="2 by 2 Grid" style="--gi-cols:2;--gi-rows:2">
-                            <span class="preset-icon"></span><span class="preset-label">2×2</span>
+                        <input type="number" id="preset-input" class="preset-input" min="1" max="16" value="4" title="Number of slots in grid">
+                        <button class="btn btn-icon" id="btn-preset-plus" title="Increase grid size" aria-label="Increase grid size">
+                            <i data-lucide="plus" aria-hidden="true"></i>
                         </button>
-                        <button class="preset-btn preset-desktop" data-preset="8" data-cols="2" id="preset-2x4" aria-label="2 columns 4 rows" style="--gi-cols:2;--gi-rows:4">
-                            <span class="preset-icon"></span><span class="preset-label">2×4</span>
-                        </button>
-                        <button class="preset-btn preset-desktop" data-preset="12" data-cols="2" id="preset-2x6" aria-label="2 columns 6 rows" style="--gi-cols:2;--gi-rows:6">
-                            <span class="preset-icon"></span><span class="preset-label">2×6</span>
-                        </button>
-                        <button class="preset-btn" data-preset="9" id="preset-3x3" aria-label="3 by 3 Grid" style="--gi-cols:3;--gi-rows:3">
-                            <span class="preset-icon"></span><span class="preset-label">3×3</span>
-                        </button>
-                        <button class="preset-btn" data-preset="16" id="preset-4x4" aria-label="4 by 4 Grid" style="--gi-cols:4;--gi-rows:4">
-                            <span class="preset-icon"></span><span class="preset-label">4×4</span>
-                        </button>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="control-group">
+                    <span class="control-label">Columns</span>
+                    <div class="columns-group">
+                        <button class="btn btn-column-selector" data-cols="1" title="1 column per row">1</button>
+                        <button class="btn btn-column-selector active" data-cols="2" title="2 columns per row">2</button>
+                        <button class="btn btn-column-selector" data-cols="3" title="3 columns per row">3</button>
+                        <button class="btn btn-column-selector" data-cols="4" title="4 columns per row">4</button>
                     </div>
                 </div>
 

@@ -11,14 +11,17 @@ const videoGrid        = document.getElementById('video-grid');
 const slotCountBadge   = document.getElementById('slot-count');
 const activeCountBadge = document.getElementById('active-count');
 const toastEl          = document.getElementById('toast-notification');
-const presetButtons    = document.querySelectorAll('.preset-btn');
+const presetInput      = document.getElementById('preset-input');
+const btnPresetMinus   = document.getElementById('btn-preset-minus');
+const btnPresetPlus    = document.getElementById('btn-preset-plus');
+const columnButtons    = document.querySelectorAll('.btn-column-selector');
 const btnAddSlot       = document.getElementById('btn-add-slot');
 const btnPauseAll      = document.getElementById('btn-pause-all');
 const btnShare         = document.getElementById('btn-share');
 const btnClear         = document.getElementById('btn-clear');
 
-// Forced column count (set by 2×4 / 2×6 presets, cleared on manual slot changes)
-let forcedCols = 0;
+// User-selected column count (defaults to 2 columns)
+let userColumns = 2;
 
 // Central render — called after every state mutation
 function render() {
@@ -51,17 +54,17 @@ function render() {
             slotCountBadge.textContent   = state.slots.length;
             activeCountBadge.textContent = state.slots.filter(s => s.id !== null).length;
         },
-        forcedCols,
-        presetButtons,
+        forcedCols: userColumns,
+        presetButtons: [],
     });
     slotCountBadge.textContent   = state.slots.length;
     activeCountBadge.textContent = state.slots.filter(s => s.id !== null).length;
+    presetInput.value            = state.slots.length;
 }
 
 // Grid mutations
 function addNewSlot() {
     if (state.slots.length >= MAX_SLOTS) return;
-    forcedCols = 0;
     state.slots.push({ id: null });
     saveState();
     render();
@@ -76,8 +79,20 @@ function removeSlot(index) {
 }
 
 function setGridPreset(size, cols = 0) {
-    forcedCols = cols;
-    state.slots = Array.from({ length: size }, () => ({ id: null }));
+    size = Math.max(1, Math.min(MAX_SLOTS, size));
+    const currentSize = state.slots.length;
+    
+    if (size > currentSize) {
+        // Add new empty slots
+        for (let i = currentSize; i < size; i++) {
+            state.slots.push({ id: null });
+        }
+    } else if (size < currentSize) {
+        // Trim to new size, keeping existing videos
+        state.slots = state.slots.slice(0, size);
+    }
+    // If size === currentSize, no change needed
+    
     saveState();
     render();
 }
@@ -161,11 +176,31 @@ function setClearMode(mode) {
 // Header controls
 btnAddSlot.addEventListener('click', addNewSlot);
 btnShare.addEventListener('click', () => generateShareLink(toastEl));
-presetButtons.forEach(btn => {
-    btn.addEventListener('click', () => setGridPreset(
-        parseInt(btn.getAttribute('data-preset'), 10),
-        parseInt(btn.getAttribute('data-cols') || '0', 10),
-    ));
+
+// Preset input controls
+presetInput.addEventListener('change', () => {
+    setGridPreset(parseInt(presetInput.value, 10));
+});
+
+btnPresetMinus.addEventListener('click', () => {
+    const current = parseInt(presetInput.value, 10);
+    setGridPreset(Math.max(1, current - 1));
+});
+
+btnPresetPlus.addEventListener('click', () => {
+    const current = parseInt(presetInput.value, 10);
+    setGridPreset(Math.min(MAX_SLOTS, current + 1));
+});
+
+// Column selector controls
+columnButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const cols = parseInt(btn.getAttribute('data-cols'), 10);
+        userColumns = cols;
+        columnButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+    });
 });
 
 // Re-render on orientation change so preset active states stay in sync

@@ -259,6 +259,8 @@
 .video-slot.slot-minimized {
     align-self: start;
     grid-column: 1 / -1; /* span all columns so cards below move up */
+    width: 100%;
+    max-width: clamp(320px, calc(50% - 0.75rem), 100%);
 }
 
 .video-slot.slot-minimized .slot-content {
