@@ -2,18 +2,17 @@ import { state, saveState, loadState } from './state.js';
 import { renderGrid } from './grid.js';
 import { initModal } from './modal.js';
 import { generateShareLink, showToast } from './share.js';
+import { initTimingPanel } from './timing.js';
 
 // DOM references
-const videoGrid       = document.getElementById('video-grid');
-const slotCountBadge  = document.getElementById('slot-count');
+const videoGrid        = document.getElementById('video-grid');
+const slotCountBadge   = document.getElementById('slot-count');
 const activeCountBadge = document.getElementById('active-count');
-const toastEl         = document.getElementById('toast-notification');
-const presetButtons   = document.querySelectorAll('.preset-btn');
-const btnAddSlot      = document.getElementById('btn-add-slot');
-const btnShare        = document.getElementById('btn-share');
-const btnClear        = document.getElementById('btn-clear');
-const timingPanel     = document.getElementById('timing-panel');
-const timingHeader    = document.getElementById('timing-header');
+const toastEl          = document.getElementById('toast-notification');
+const presetButtons    = document.querySelectorAll('.preset-btn');
+const btnAddSlot       = document.getElementById('btn-add-slot');
+const btnShare         = document.getElementById('btn-share');
+const btnClear         = document.getElementById('btn-clear');
 
 // Central render — called after every state mutation
 function render() {
@@ -80,11 +79,7 @@ presetButtons.forEach(btn => {
     btn.addEventListener('click', () => setGridPreset(parseInt(btn.getAttribute('data-preset'), 10)));
 });
 
-// Timing panel toggle
-if (timingHeader && timingPanel) {
-    timingHeader.addEventListener('click', () => timingPanel.classList.toggle('minimized'));
-}
-
 // Init
+initTimingPanel();
 loadState();
 render();
