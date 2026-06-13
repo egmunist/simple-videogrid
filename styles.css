@@ -5,31 +5,36 @@
     --bg-base: #06070b;
     --bg-surface: rgba(18, 20, 29, 0.55);
     --bg-surface-hover: rgba(26, 29, 43, 0.75);
-    
+    --bg-modal: #11131c;
+    --bg-overlay: rgba(4, 5, 8, 0.85);
+    --bg-toast: rgba(17, 19, 28, 0.95);
+
     --primary: #6366f1;
     --primary-hover: #4f46e5;
     --primary-glow: rgba(99, 102, 241, 0.35);
-    
+
     --accent: #d946ef;
-    --accent-glow: rgba(217, 70, 239, 0.25);
-    
+    --accent-glow: rgba(217, 70, 239, 0.45);
+
+    --blue: #3b82f6;
+
     --danger: #ef4444;
     --danger-hover: #dc2626;
-    
+
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
-    
+
     --border-color: rgba(255, 255, 255, 0.07);
     --border-color-hover: rgba(255, 255, 255, 0.15);
-    
+
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
-    
+
     --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
     --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    
+
     --transition-fast: 0.15s ease;
     --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -82,7 +87,7 @@ body {
 .glow-3 {
     width: 350px;
     height: 350px;
-    background: radial-gradient(circle, #3b82f6 0%, rgba(59, 130, 246, 0) 70%);
+    background: radial-gradient(circle, var(--blue) 0%, rgba(59, 130, 246, 0) 70%);
     top: 40%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -316,7 +321,7 @@ body {
     gap: 1.5rem;
     width: 100%;
     margin-bottom: 2rem;
-    transition: all var(--transition-normal);
+    transition: grid-template-columns var(--transition-normal), gap var(--transition-normal);
 }
 
 /* ==========================================================================
@@ -339,7 +344,7 @@ body {
                 border-color var(--transition-normal);
 }
 
-.video-slot:hover {
+.video-slot:not(.slot-minimized):hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-lg), 0 8px 30px rgba(0, 0, 0, 0.5);
     border-color: var(--border-color-hover);
@@ -482,7 +487,6 @@ body {
 }
 
 .video-slot.slot-minimized {
-    transform: none !important;
     align-self: start;
 }
 
@@ -506,7 +510,7 @@ body {
     flex: 1;
     font-size: 0.9rem;
     font-weight: 500;
-    color: white;
+    color: var(--text-main);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -588,7 +592,7 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(4, 5, 8, 0.85);
+    background-color: var(--bg-overlay);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     z-index: 1000;
@@ -607,7 +611,7 @@ body {
 }
 
 .modal-card {
-    background: #11131c;
+    background: var(--bg-modal);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     width: 100%;
@@ -661,7 +665,7 @@ body {
 }
 
 .text-danger {
-    color: #ff0000;
+    color: var(--danger);
 }
 
 .modal-subtitle {
@@ -726,7 +730,7 @@ body {
     bottom: 2rem;
     left: 50%;
     transform: translateX(-50%) translateY(100px);
-    background: rgba(17, 19, 28, 0.95);
+    background: var(--bg-toast);
     border: 1px solid var(--primary);
     box-shadow: var(--shadow-lg), 0 0 20px var(--primary-glow);
     padding: 0.85rem 1.5rem;
@@ -755,7 +759,7 @@ body {
 .toast-msg {
     font-size: 0.95rem;
     font-weight: 500;
-    color: white;
+    color: var(--text-main);
 }
 
 /* ==========================================================================
@@ -812,12 +816,8 @@ body {
    Keyframe Animations
    ========================================================================== */
 @keyframes pulseGlow {
-    0% {
-        box-shadow: 0 0 15px rgba(99, 102, 241, 0.25);
-    }
-    100% {
-        box-shadow: 0 0 25px rgba(217, 70, 239, 0.45);
-    }
+    from { box-shadow: 0 0 15px var(--primary-glow); }
+    to   { box-shadow: 0 0 25px var(--accent-glow); }
 }
 
 /* ==========================================================================
@@ -828,7 +828,7 @@ body {
     border-top: 1px solid var(--border-color);
     margin-top: 3rem;
     overflow: hidden;
-    transition: all 0.3s ease;
+    transition: background-color var(--transition-normal);
     width: 100vw;
     position: relative;
     left: 50%;
@@ -866,7 +866,7 @@ body {
     gap: 0.5rem;
     font-size: 1rem;
     margin: 0;
-    color: white;
+    color: var(--text-main);
 }
 
 .timing-header h3 i {
@@ -901,4 +901,40 @@ body {
     width: 100%;
     height: 100%;
     border: none;
+}
+
+/* ==========================================================================
+   Keyboard Focus (Accessibility)
+   ========================================================================== */
+.btn:focus-visible,
+.preset-btn:focus-visible,
+.action-btn:focus-visible,
+.remove-slot-btn:focus-visible,
+.modal-close-btn:focus-visible,
+.btn-minimize-timing:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Firefox volume slider thumb */
+.volume-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+    background: var(--primary);
+    cursor: pointer;
+}
+
+/* ==========================================================================
+   Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
