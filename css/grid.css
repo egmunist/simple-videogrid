@@ -367,3 +367,25 @@
     height: 100%;
     border: none;
 }
+
+/* ==========================================================================
+   Mobile Layout Overrides
+   JS sets grid-template-columns as inline style — !important is needed here
+   to let media queries win over it.
+   ========================================================================== */
+
+/* Portrait phone: one card fills the full width */
+@media (max-width: 767px) and (orientation: portrait) {
+    .video-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1rem;
+    }
+}
+
+/* Landscape phone: max 2 columns */
+@media (orientation: landscape) and (max-height: 500px) {
+    .video-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 1rem;
+    }
+}

@@ -79,6 +79,9 @@ presetButtons.forEach(btn => {
     btn.addEventListener('click', () => setGridPreset(parseInt(btn.getAttribute('data-preset'), 10)));
 });
 
+// Re-render on orientation change so preset active states stay in sync
+window.addEventListener('orientationchange', () => setTimeout(render, 100));
+
 // Init
 initTimingPanel();
 loadState();
