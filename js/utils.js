@@ -1,5 +1,5 @@
-const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
-const YT_PATTERNS = [
+const VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+const VIDEO_URL_PATTERNS = [
     /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i,
     /youtu\.be\/([a-zA-Z0-9_-]{11})/i,
     /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/i,
@@ -8,11 +8,11 @@ const YT_PATTERNS = [
     /youtube-nocookie\.com\/embed\/([a-zA-Z0-9_-]{11})/i,
 ];
 
-export function extractYouTubeId(url) {
+export function extractVideoId(url) {
     if (!url) return null;
     url = url.trim();
-    if (YT_ID_RE.test(url)) return url;
-    for (const pattern of YT_PATTERNS) {
+    if (VIDEO_ID_RE.test(url)) return url;
+    for (const pattern of VIDEO_URL_PATTERNS) {
         const match = url.match(pattern);
         if (match) return match[1];
     }

@@ -118,7 +118,7 @@
                 <input type="hidden" id="target-slot-index" value="">
                 <div class="input-wrapper">
                     <input type="text" id="video-url-input"
-                        placeholder="e.g. https://www.youtube.com/watch?v=oA3yYLFNJ4Y" autocomplete="off" required>
+                        placeholder="e.g. https://youtu.be/oA3yYLFNJ4Y" autocomplete="off" required>
                     <i data-lucide="link" class="input-icon" aria-hidden="true"></i>
                 </div>
                 <div class="modal-actions">
@@ -132,8 +132,8 @@
     <!-- Confirm Dialog -->
     <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
         <div class="modal-card">
-            <h3 id="confirm-title"><i data-lucide="trash-2" class="text-danger" aria-hidden="true"></i> Clear all videos?</h3>
-            <p class="modal-subtitle">All videos will be removed from the grid. This cannot be undone.</p>
+            <h3 id="confirm-title"><i data-lucide="trash-2" class="text-danger" aria-hidden="true"></i> <span id="confirm-title-text">Clear all videos?</span></h3>
+            <p class="modal-subtitle" id="confirm-message">All videos will be removed from the grid. This cannot be undone.</p>
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" id="btn-confirm-cancel">Cancel</button>
                 <button type="button" class="btn btn-danger" id="btn-confirm-ok">Clear All</button>
