@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamGrid | Multi-Video Wall</title>
-    <meta name="description" content="Video Wall. Watch multiple streams.">
-    <meta name="keywords" content="youtube, video wall, grid stream, multi stream, video grid, loop videos">
+    <title>CatWindowTV</title>
+    <meta name="description" content="CatWindowTV. Watch multiple streams.">
+    <meta name="keywords" content="youtube, video wall, catwindowtv, multi stream, video grid">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,9 +31,9 @@
         <header class="app-header">
             <div class="logo-area">
                 <div class="logo-icon">
-                    <i data-lucide="layout-grid"></i>
+                    <img src="logo.png" alt="CatWindowTV Logo">
                 </div>
-                <h1>Stream<span>Grid</span></h1>
+                <h1>CatWindow<span>TV</span></h1>
             </div>
 
             <!-- Dashboard Controls -->
@@ -53,7 +53,7 @@
                 <div class="divider"></div>
 
                 <div class="control-group">
-                    <span class="control-label">Actions</span>
+
                     <div class="action-buttons">
                         <button class="btn btn-primary" id="btn-add-slot" title="Add a new empty video slot">
                             <i data-lucide="plus"></i> Add Video Slot
@@ -76,9 +76,22 @@
             </div>
         </main>
 
+        <!-- FIA WEC Timing Frame -->
+        <div class="timing-panel" id="timing-panel">
+            <div class="timing-header" id="timing-header">
+                <h3><i data-lucide="timer"></i> FIA WEC Live Timing</h3>
+                <button class="btn-minimize-timing" id="btn-minimize-timing" title="Toggle Timing Panel">
+                    <i data-lucide="chevron-down"></i>
+                </button>
+            </div>
+            <div class="timing-content" id="timing-content">
+                <iframe src="https://livetiming.fiawec.com/session/" title="FIA WEC Live Timing" frameborder="0"></iframe>
+            </div>
+        </div>
+
         <!-- Footer / Stats -->
         <footer class="app-footer">
-            <p>StreamGrid &bull; Watch multiple YouTube videos simultaneously. Built with HTML, CSS, and JS.</p>
+            <p>CatWindowTV &bull; Watch multiple YouTube videos simultaneously.</p>
             <div class="footer-links">
                 <span class="stat-badge"><i data-lucide="video"></i> Slots: <span id="slot-count">0</span></span>
                 <span class="stat-badge"><i data-lucide="play-circle"></i> Active: <span

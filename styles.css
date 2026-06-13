@@ -140,12 +140,14 @@ body {
     justify-content: center;
     box-shadow: 0 0 20px var(--primary-glow);
     animation: pulseGlow 4s infinite alternate;
+    overflow: hidden;
 }
 
-.logo-icon i {
-    width: 20px;
-    height: 20px;
-    color: white;
+.logo-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-md);
 }
 
 .logo-area h1 {
@@ -323,7 +325,8 @@ body {
 .video-slot {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9; /* Strictly preserves the aspect ratio */
+    display: flex;
+    flex-direction: column;
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
@@ -345,7 +348,9 @@ body {
 /* Slot States */
 .slot-content {
     width: 100%;
-    height: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     position: relative;
 }
 
@@ -401,7 +406,7 @@ body {
 /* Active State (Embedded Video Player) */
 .video-player {
     width: 100%;
-    height: 100%;
+    aspect-ratio: 16 / 9;
     background-color: #000;
 }
 
@@ -464,99 +469,92 @@ body {
 }
 
 /* ==========================================================================
-   Overlay Menus (Visible on Hover over Active Video)
+   Bottom Bar & Dropdown (For Active Video)
    ========================================================================== */
-.slot-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(to bottom, rgba(7, 8, 13, 0.9) 0%, rgba(7, 8, 13, 0.1) 40%, rgba(7, 8, 13, 0.1) 100%);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--transition-fast);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 0.75rem;
-    z-index: 10;
-}
-
-/* Show overlay on hover of slot */
-.video-slot:hover .slot-overlay {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.overlay-header {
+.slot-bottom-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 100%;
+    padding: 0.75rem 1rem;
+    background: rgba(18, 20, 29, 0.8);
+    border-top: 1px solid var(--border-color);
 }
 
 .video-title {
-    font-size: 0.85rem;
+    flex: 1;
+    font-size: 0.9rem;
     font-weight: 500;
     color: white;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 60%;
-    background: rgba(0, 0, 0, 0.5);
-    padding: 0.25rem 0.5rem;
-    border-radius: var(--radius-sm);
-    backdrop-filter: blur(4px);
+    min-width: 0;
 }
 
-.overlay-actions {
+.slot-actions {
     display: flex;
-    gap: 0.4rem;
+    align-items: center;
+    gap: 0.25rem;
 }
 
-.overlay-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-sm);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(18, 20, 29, 0.8);
-    backdrop-filter: blur(4px);
-    color: var(--text-main);
+.action-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    transition: var(--transition-fast);
+}
+
+.action-btn i {
+    width: 16px;
+    height: 16px;
+}
+
+.action-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+}
+
+.action-btn.text-danger:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+}
+
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0 0.25rem;
+}
+
+.volume-slider {
+    width: 60px;
+    height: 4px;
+    -webkit-appearance: none;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary);
     cursor: pointer;
     transition: var(--transition-fast);
 }
 
-.overlay-btn i {
-    width: 14px;
-    height: 14px;
-}
-
-.overlay-btn:hover {
-    background: white;
-    color: black;
-    border-color: white;
-}
-
-.overlay-btn.btn-delete-video:hover {
-    background: rgba(255, 255, 255, 0.15);
-    color: white;
-    border-color: rgba(255, 255, 255, 0.3);
-}
-
-.overlay-btn.text-danger {
-    color: var(--danger);
-    border-color: rgba(239, 68, 68, 0.25);
-}
-
-.overlay-btn.text-danger:hover {
-    background: var(--danger);
-    color: white;
-    border-color: var(--danger);
-    box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+.volume-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
 }
 
 /* ==========================================================================
@@ -801,59 +799,84 @@ body {
 }
 
 /* ==========================================================================
-   Overlay Play/Pause & Volume Controls
+   Timing Panel
    ========================================================================== */
-.overlay-controls {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-    background: rgba(18, 20, 29, 0.85);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--radius-md);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    margin-top: auto;
+.timing-panel {
+    background: rgba(18, 20, 29, 0.95);
+    border-top: 1px solid var(--border-color);
+    margin-top: 3rem;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    z-index: 10;
 }
 
-.slider-container {
+.timing-panel.minimized .timing-content {
+    display: none;
+}
+
+.timing-panel.minimized .btn-minimize-timing {
+    transform: rotate(180deg);
+}
+
+.timing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 2rem;
+    background: rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.timing-header:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.timing-header h3 {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    flex: 1;
+    font-size: 1rem;
+    margin: 0;
+    color: white;
 }
 
-.slider-icon {
-    width: 14px;
-    height: 14px;
+.timing-header h3 i {
+    color: var(--primary);
+    width: 18px;
+    height: 18px;
+}
+
+.btn-minimize-timing {
+    background: transparent;
+    border: none;
     color: var(--text-muted);
-}
-
-.volume-slider {
-    flex: 1;
-    -webkit-appearance: none;
-    appearance: none;
-    height: 4px;
-    border-radius: 2px;
-    background: rgba(255, 255, 255, 0.15);
-    outline: none;
     cursor: pointer;
+    transition: transform 0.3s ease, color 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
 }
 
-.volume-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--primary);
-    box-shadow: 0 0 5px var(--primary-glow);
-    transition: transform 0.1s ease;
+.timing-header:hover .btn-minimize-timing {
+    color: var(--text-main);
 }
 
-.volume-slider::-webkit-slider-thumb:hover {
-    transform: scale(1.25);
-    background: white;
+.timing-content {
+    width: 100%;
+    height: 600px;
+    background: #000;
 }
 
+.timing-content iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
