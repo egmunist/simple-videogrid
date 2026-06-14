@@ -164,7 +164,7 @@ function fetchVideoTitle(videoId, contentEl, videoGrid) {
         });
 }
 
-export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddSlot, onReorder, onPasteSlot, forcedCols, presetButtons }) {
+export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddSlot, onReorder, onPasteSlot, forcedCols, presetButtons, editMode }) {
     collapseExpanded();
     const callbacks   = { onOpenModal, onRemoveSlot, onPasteSlot };
     const existingEls = [...videoGrid.querySelectorAll('.video-slot:not(.add-slot-card)')];
@@ -229,6 +229,9 @@ export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddS
 
     lucide.createIcons();
     updateGridColumns(videoGrid, slots, presetButtons, forcedCols);
+    
+    // Update grid edit mode styling
+    videoGrid.classList.toggle('edit-mode', editMode);
 
     // Init drag-and-drop sorting (once per grid instance)
     if (!videoGrid._sortable && typeof Sortable !== 'undefined') {
@@ -241,6 +244,7 @@ export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddS
             touchStartThreshold: 6,
             delay:               80,      // brief hold to distinguish tap from drag on touch
             delayOnTouchOnly:    true,
+            disabled:            !editMode,  // Only allow dragging when in edit mode
             onEnd: (evt) => {
                 const { oldDraggableIndex: from, newDraggableIndex: to } = evt;
                 if (from === to) return;
@@ -250,5 +254,8 @@ export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddS
                 onReorder?.(from, to);
             },
         });
+    } else if (videoGrid._sortable) {
+        // Update sortable disabled state
+        videoGrid._sortable.option('disabled', !editMode);
     }
 }

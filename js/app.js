@@ -15,6 +15,7 @@ const presetInput      = document.getElementById('preset-input');
 const btnPresetMinus   = document.getElementById('btn-preset-minus');
 const btnPresetPlus    = document.getElementById('btn-preset-plus');
 const columnButtons    = document.querySelectorAll('.btn-column-selector');
+const btnEditMode      = document.getElementById('btn-edit-mode');
 const btnAddSlot       = document.getElementById('btn-add-slot');
 const btnPauseAll      = document.getElementById('btn-pause-all');
 const btnShare         = document.getElementById('btn-share');
@@ -22,6 +23,7 @@ const btnClear         = document.getElementById('btn-clear');
 
 // User-selected column count (defaults to 2 columns)
 let userColumns = 2;
+let editMode = false;
 
 // Central render — called after every state mutation
 function render() {
@@ -56,6 +58,7 @@ function render() {
         },
         forcedCols: userColumns,
         presetButtons: [],
+        editMode: editMode,
     });
     slotCountBadge.textContent   = state.slots.length;
     activeCountBadge.textContent = state.slots.filter(s => s.id !== null).length;
@@ -176,6 +179,13 @@ function setClearMode(mode) {
 // Header controls
 btnAddSlot.addEventListener('click', addNewSlot);
 btnShare.addEventListener('click', () => generateShareLink(toastEl));
+
+// Edit mode toggle
+btnEditMode.addEventListener('click', () => {
+    editMode = !editMode;
+    btnEditMode.classList.toggle('active', editMode);
+    render();
+});
 
 // Preset input controls
 presetInput.addEventListener('change', () => {
