@@ -91,6 +91,13 @@
                         <button class="btn btn-secondary" id="btn-share" title="Generate shareable URL for this wall">
                             <i data-lucide="share-2" aria-hidden="true"></i><span class="btn-label"> Share Wall</span>
                         </button>
+                        <button class="btn btn-secondary" id="btn-logout" title="Log out">
+                            <i data-lucide="log-out" aria-hidden="true"></i><span class="btn-label"> Logout</span>
+                        </button>
+                        <div class="user-badge" id="user-badge" style="display:none">
+                            <i data-lucide="circle-user-round" aria-hidden="true"></i>
+                            <span id="user-email"></span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -139,6 +146,7 @@
 
         <!-- Footer / Stats -->
         <footer class="app-footer">
+            <img src="assets/bow.png" alt="" class="footer-bow" aria-hidden="true">
             <p>SleepyCatViewer &bull; Watch multiple videos simultaneously.</p>
             <div class="footer-links">
                 <span class="stat-badge"><i data-lucide="video" aria-hidden="true"></i> Slots: <span id="slot-count">0</span></span>

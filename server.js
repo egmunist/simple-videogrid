@@ -1,3 +1,4 @@
+if (process.env.NODE_ENV !== 'production') require('dotenv').config();
 const express      = require('express');
 const path         = require('path');
 const cookieParser = require('cookie-parser');
@@ -76,14 +77,14 @@ function requireAuth(req, res, next) {
     const token = req.cookies[COOKIE_NAME];
     if (!token) {
         const dest = isSafeRedirect(req.originalUrl) ? req.originalUrl : '/';
-        return res.redirect(`/login?redirect=${encodeURIComponent(dest)}`);
+        return res.redirect(`/login.html?redirect=${encodeURIComponent(dest)}`);
     }
     try {
         req.user = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
         next();
     } catch {
         res.clearCookie(COOKIE_NAME);
-        res.redirect('/login');
+        res.redirect('/login.html');
     }
 }
 
@@ -132,7 +133,43 @@ app.post('/api/login', loginLimiter, async (req, res) => {
 // ─── API: logout ─────────────────────────────────────────────────────────────
 app.post('/api/logout', (req, res) => {
     res.clearCookie(COOKIE_NAME);
-    res.redirect('/login');
+    res.redirect('/login.html');
+});
+
+// ─── API: grid persistence ───────────────────────────────────────────────────
+app.get('/api/grid', requireAuth, async (req, res) => {
+    try {
+        const result = await pool.query(
+            'SELECT slots_json FROM user_grids WHERE user_id = $1',
+            [req.user.id]
+        );
+        const stored = result.rows[0]?.slots_json ?? null;
+        if (!stored) return res.json({ slots: null, columns: 2 });
+        // support old format (plain array) and new format ({ slots, columns })
+        if (Array.isArray(stored)) return res.json({ slots: stored, columns: 2 });
+        res.json({ slots: stored.slots ?? null, columns: stored.columns ?? 2 });
+    } catch (err) {
+        console.error('Grid load error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
+
+app.put('/api/grid', requireAuth, async (req, res) => {
+    const { slots, columns } = req.body;
+    if (!Array.isArray(slots)) return res.status(400).json({ error: 'Invalid slots.' });
+    const payload = { slots, columns: typeof columns === 'number' ? columns : 2 };
+    try {
+        await pool.query(
+            `INSERT INTO user_grids (user_id, slots_json, updated_at)
+             VALUES ($1, $2, NOW())
+             ON CONFLICT (user_id) DO UPDATE SET slots_json = $2, updated_at = NOW()`,
+            [req.user.id, JSON.stringify(payload)]
+        );
+        res.json({ ok: true });
+    } catch (err) {
+        console.error('Grid save error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
 });
 
 // ─── API: current session ────────────────────────────────────────────────────
@@ -160,4 +197,24 @@ app.use((req, res) => res.status(404).send('Not found'));
 
 // ─── Start ───────────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`SleepyCatViewer running on :${PORT}`));
+
+async function initDb() {
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS users (
+            id            SERIAL PRIMARY KEY,
+            email         TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            created_at    TIMESTAMPTZ DEFAULT NOW()
+        );
+        CREATE TABLE IF NOT EXISTS user_grids (
+            user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            slots_json JSONB       NOT NULL DEFAULT '[]',
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+    `);
+    console.log('DB schema ready');
+}
+
+initDb()
+    .then(() => app.listen(PORT, () => console.log(`SleepyCatViewer running on :${PORT}`)))
+    .catch(err => { console.error('DB init failed:', err); process.exit(1); });

@@ -209,6 +209,18 @@
     border-color: var(--border-color-hover);
 }
 
+#btn-logout {
+    background: rgba(99, 102, 241, 0.15);
+    color: var(--primary);
+    border-color: rgba(99, 102, 241, 0.35);
+}
+
+#btn-logout:hover {
+    background: rgba(99, 102, 241, 0.28);
+    border-color: var(--primary);
+    box-shadow: 0 0 10px var(--primary-glow);
+}
+
 .btn-danger {
     background: rgba(239, 68, 68, 0.1);
     color: var(--danger);

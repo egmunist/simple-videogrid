@@ -180,6 +180,11 @@ function setClearMode(mode) {
 // Header controls
 btnShare.addEventListener('click', () => generateShareLink(toastEl));
 
+document.getElementById('btn-logout').addEventListener('click', async () => {
+    try { await fetch('/api/logout', { method: 'POST' }); } catch {}
+    window.location.href = '/login.html';
+});
+
 // Edit mode toggle
 btnEditMode.addEventListener('click', () => {
     editMode = !editMode;
@@ -215,6 +220,8 @@ columnButtons.forEach(btn => {
     btn.addEventListener('click', () => {
         const cols = parseInt(btn.getAttribute('data-cols'), 10);
         userColumns = cols;
+        state.columns = cols;
+        saveState();
         render();
     });
 });
@@ -257,7 +264,22 @@ function initMobileScrollbar() {
 initTimingPanel();
 initFullscreenPerf();
 initMobileScrollbar();
-loadState();
-render();
-syncPauseBtn();
-setClearMode(sessionStorage.getItem(RESTORE_KEY) ? 'restore' : 'clear');
+(async () => {
+    await loadState();
+    userColumns = state.columns;
+    render();
+    syncPauseBtn();
+    setClearMode(sessionStorage.getItem(RESTORE_KEY) ? 'restore' : 'clear');
+
+    // Show logged-in email
+    try {
+        const res = await fetch('/api/me');
+        if (res.ok) {
+            const { email } = await res.json();
+            const emailEl = document.getElementById('user-email');
+            const badgeEl = document.getElementById('user-badge');
+            if (emailEl) emailEl.textContent = email;
+            if (badgeEl) { badgeEl.style.display = ''; lucide.createIcons({ nodes: [badgeEl] }); }
+        }
+    } catch {}
+})();
