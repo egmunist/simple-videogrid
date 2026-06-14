@@ -239,11 +239,12 @@ export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddS
             animation:           150,
             ghostClass:          'slot-ghost',
             chosenClass:         'slot-chosen',
-            filter:              '.add-slot-card, button, input, iframe, a, .empty-state',
+            handle:              '.btn-drag-handle',  // Only drag via the handle
+            filter:              '.add-slot-card, button:not(.btn-drag-handle), input, a, .empty-state',
             preventOnFilter:     true,
-            touchStartThreshold: 6,
-            delay:               80,      // brief hold to distinguish tap from drag on touch
-            delayOnTouchOnly:    true,
+            touchStartThreshold: 10,     // Small threshold for touch
+            delay:               0,      // No delay
+            delayOnTouchOnly:    false,
             disabled:            !editMode,  // Only allow dragging when in edit mode
             onEnd: (evt) => {
                 const { oldDraggableIndex: from, newDraggableIndex: to } = evt;

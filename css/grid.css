@@ -542,22 +542,34 @@ body:has(.video-slot:-webkit-full-screen) .timing-panel {
     pointer-events: auto;
 }
 
+.video-grid.edit-mode .video-slot {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
 /* Hide iframes and disable interaction in edit mode */
 .video-grid.edit-mode .video-player {
     opacity: 0.4;
     pointer-events: none;
+    touch-action: none;
 }
 
 .video-grid.edit-mode .video-player iframe {
     pointer-events: none;
+    touch-action: none;
 }
 
 /* Make drag handle much more prominent and tappable in edit mode */
 .video-grid.edit-mode .btn-drag-handle {
     opacity: 1;
     color: var(--primary);
-    transform: scale(1.3);
     cursor: grab;
+    touch-action: none;
+    font-size: 1.2em;
+}
 }
 
 .video-grid.edit-mode .btn-drag-handle:active {
