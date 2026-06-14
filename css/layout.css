@@ -115,10 +115,8 @@
 
 /* Controls Panel */
 .controls-panel {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 1.5rem;
     background: var(--bg-surface);
     backdrop-filter: blur(12px);
@@ -128,6 +126,14 @@
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
     width: 100%;
+    justify-items: center;
+}
+
+@media (min-width: 1024px) {
+    .controls-panel {
+        grid-template-columns: auto auto auto auto 1fr auto;
+        align-items: center;
+    }
 }
 
 .control-group {
@@ -157,7 +163,7 @@
     gap: 0.5rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
     .divider {
         display: block;
     }
