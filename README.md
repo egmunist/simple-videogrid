@@ -36,10 +36,12 @@ DATABASE_URL=postgresql://emi@localhost:5432/sleepycatviewer
 JWT_SECRET=your-secure-random-string-here
 ```
 
-**3. Install dependencies:**
+**3. Install dependencies and set up git hooks:**
 ```bash
 npm install
 ```
+
+> `npm install` automatically sets up Husky via the `prepare` script — pre-commit linting is active from this point on.
 
 **4. Initialize the database schema** (creates `users` and `user_grids` tables):
 ```bash
@@ -64,6 +66,24 @@ Open `http://localhost:3000` and log in. Your video grid is saved per user in Po
 ```bash
 brew services stop postgresql@16
 ```
+
+## Code quality
+
+**Lint all files:**
+```bash
+npm run lint
+```
+
+**Auto-fix lint errors:**
+```bash
+npm run lint:fix
+```
+
+**Pre-commit hook (Husky + lint-staged):**  
+Installed automatically via `npm install`. Runs ESLint on staged `.js` files before every commit — the commit is blocked if lint fails.
+
+**CI (GitHub Actions):**  
+On every push and PR to `main`, the `lint` job runs first. The `deploy` job only triggers if lint passes, and only on pushes to `main` (not PRs).
 
 ## Project structure
 

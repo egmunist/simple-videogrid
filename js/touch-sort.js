@@ -18,7 +18,6 @@ export function initTouchSort(container, { onReorder, isDisabled }) {
         if (!slot) return;
 
         // Ignore touches that start on interactive elements
-        const tag = e.target.tagName;
         if (e.target.closest('button, input, iframe, a, .empty-state')) return;
 
         const touch = e.touches[0];

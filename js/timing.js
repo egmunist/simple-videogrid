@@ -1,4 +1,3 @@
-const DEFAULT_URL = 'https://livetiming.fiawec.com/session/';
 const STORAGE_KEY = 'catvtv_timing_url';
 
 export function initTimingPanel() {

@@ -83,7 +83,7 @@ function removeSlot(index) {
     }
 }
 
-function setGridPreset(size, cols = 0) {
+function setGridPreset(size, _cols = 0) {
     size = Math.max(1, Math.min(MAX_SLOTS, size));
     const currentSize = state.slots.length;
     
