@@ -31,6 +31,8 @@ const SERVICES = {
     },
 };
 
+const GENERIC_URL = /^https?:\/\/.+/i;
+
 export function detectService(url) {
     if (!url) return null;
     url = url.trim();
@@ -44,6 +46,16 @@ export function detectService(url) {
         if (service.idValidator.test(url)) {
             return { service: serviceKey, ...service, id: url };
         }
+    }
+    // Generic passthrough: any http/https URL is embedded directly
+    if (GENERIC_URL.test(url)) {
+        return {
+            service: 'generic',
+            name: 'Generic',
+            id: url,
+            getEmbedUrl: (id) => id,
+            getOrigin: () => { try { return new URL(url).origin; } catch { return '*'; } },
+        };
     }
     return null;
 }

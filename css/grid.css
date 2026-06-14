@@ -425,12 +425,20 @@
     gap: 1rem;
 }
 
+.timing-nav-bar {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    justify-content: center;
+    gap: 0.4rem;
+    max-width: 680px;
+}
+
 .timing-url-wrapper {
     position: relative;
     display: flex;
     align-items: center;
     flex: 1;
-    max-width: 560px;
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
@@ -487,6 +495,12 @@
     background: rgba(255, 255, 255, 0.08);
 }
 
+.timing-url-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+    pointer-events: none;
+}
+
 .timing-url-load:hover {
     color: var(--primary);
 }
@@ -497,7 +511,7 @@
 }
 
 @media (max-width: 767px) {
-    .timing-url-wrapper {
+    .timing-nav-bar {
         display: none;
     }
 }

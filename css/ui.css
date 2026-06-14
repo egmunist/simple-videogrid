@@ -471,3 +471,35 @@
     border-color: var(--primary);
     box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
 }
+
+/* ==========================================================================
+   Custom Floating Scrollbar (mobile only)
+   ========================================================================== */
+@media (hover: none) and (pointer: coarse) {
+    /* Hide native scrollbar */
+    html {
+        scrollbar-width: none;
+    }
+    html::-webkit-scrollbar {
+        display: none;
+    }
+
+    .custom-scrollbar {
+        position: fixed;
+        top: 0;
+        right: 4px;
+        width: 4px;
+        border-radius: 2px;
+        background: linear-gradient(180deg, var(--primary) 0%, var(--accent) 100%);
+        box-shadow: 0 0 8px var(--primary-glow);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        pointer-events: none;
+        z-index: 9999;
+        will-change: transform, height, opacity;
+    }
+
+    .custom-scrollbar.visible {
+        opacity: 0.85;
+    }
+}

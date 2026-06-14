@@ -5,7 +5,7 @@ function swapIcon(btn, iconName) {
     lucide.createIcons({ nodes: [btn] });
 }
 
-export function bindControls(contentEl, slotEl, { onOpenModal, onRemoveSlot }) {
+export function bindControls(contentEl, slotEl, { onOpenModal, onRemoveSlot, slotId, isGeneric }) {
     const iframe        = contentEl.querySelector('iframe');
     const playPauseBtn  = contentEl.querySelector('.btn-play-pause');
     const muteBtn       = contentEl.querySelector('.btn-mute');
@@ -15,6 +15,13 @@ export function bindControls(contentEl, slotEl, { onOpenModal, onRemoveSlot }) {
     const fullscreenBtn = contentEl.querySelector('.btn-fullscreen');
     const minimizeBtn   = contentEl.querySelector('.btn-minimize-slot');
     const removeBtn     = contentEl.querySelector('.btn-remove-slot');
+
+    // Hide YouTube-only controls for generic embeds
+    if (isGeneric) {
+        playPauseBtn.style.display = 'none';
+        muteBtn.style.display      = 'none';
+        volumeSlider.closest('.slider-container').style.display = 'none';
+    }
 
     let isPlaying  = true;
     let isMuted    = true;
@@ -74,7 +81,7 @@ export function bindControls(contentEl, slotEl, { onOpenModal, onRemoveSlot }) {
 
     editBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        onOpenModal(iframe.src.match(/embed\/([a-zA-Z0-9_-]{11})/)?.[1] ?? null);
+        onOpenModal(slotId ?? null);
     });
 
     fullscreenBtn.addEventListener('click', (e) => {

@@ -226,8 +226,35 @@ window.addEventListener('orientationchange', () => {
     }, 100);
 });
 
+// Custom floating scrollbar for mobile
+function initMobileScrollbar() {
+    if (!window.matchMedia('(hover: none) and (pointer: coarse)').matches) return;
+    const bar = document.createElement('div');
+    bar.className = 'custom-scrollbar';
+    document.body.appendChild(bar);
+
+    let hideTimer;
+    function update() {
+        const docH   = document.documentElement.scrollHeight;
+        const winH   = window.innerHeight;
+        const scrollY = window.scrollY;
+        if (docH <= winH) { bar.classList.remove('visible'); return; }
+        const ratio    = winH / docH;
+        const barH     = Math.max(ratio * winH, 36);
+        const maxTop   = winH - barH;
+        const top      = (scrollY / (docH - winH)) * maxTop;
+        bar.style.height    = barH + 'px';
+        bar.style.transform = `translateY(${top}px)`;
+        bar.classList.add('visible');
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => bar.classList.remove('visible'), 1200);
+    }
+    window.addEventListener('scroll', update, { passive: true });
+}
+
 // Init
 initTimingPanel();
+initMobileScrollbar();
 loadState();
 render();
 syncPauseBtn();

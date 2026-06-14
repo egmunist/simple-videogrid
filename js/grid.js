@@ -1,4 +1,5 @@
 import { bindControls } from './player.js';
+import { detectService } from './videoservices.js';
 import { getEmbedUrl } from './videoservices.js';
 import { initTouchSort } from './touch-sort.js';
 
@@ -132,9 +133,12 @@ function createVideoSlot(slot, slotEl, { onOpenModal, onRemoveSlot }) {
         </div>
     `;
 
+    const serviceInfo = detectService(slot.id);
     bindControls(contentEl, slotEl, {
         onOpenModal:  (currentId) => onOpenModal(parseInt(slotEl.dataset.index), currentId),
         onRemoveSlot: ()          => onRemoveSlot(parseInt(slotEl.dataset.index)),
+        slotId:       slot.id,
+        isGeneric:    serviceInfo?.service === 'generic',
     });
 
     contentEl.querySelector('.btn-expand-slot').addEventListener('click', (e) => {

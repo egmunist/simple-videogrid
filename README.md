@@ -1,4 +1,4 @@
-# CatWindowTV
+# SleepyCatViewer
 
 Watch multiple videos simultaneously in a customizable video grid.
 

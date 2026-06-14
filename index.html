@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CatWindowTV</title>
-    <meta name="description" content="CatWindowTV. Watch multiple streams.">
-    <meta name="keywords" content="video wall, catwindowtv, multi stream, video grid">
+    <title>SleepyCatViewer</title>
+    <meta name="description" content="SleepyCatViewer. Watch multiple streams.">
+    <meta name="keywords" content="video wall, SleepyCatViewer, multi stream, video grid">
     <meta name="theme-color" content="#06070b">
 
     <!-- Icons -->
@@ -41,9 +41,9 @@
         <header class="app-header">
             <div class="logo-area">
                 <div class="logo-icon">
-                    <img src="assets/logo-neon.png" alt="CatWindowTV Logo">
+                    <img src="assets/logo-neon.png" alt="SleepyCatViewer Logo">
                 </div>
-                <h1>CatWindow<span>TV</span></h1>
+                <h1>SleepyCat<span>Viewer</span></h1>
             </div>
 
             <!-- Dashboard Controls -->
@@ -110,6 +110,10 @@
         <div class="timing-panel" id="timing-panel">
             <div class="timing-header" id="timing-header">
                 <h3><i data-lucide="timer" aria-hidden="true"></i>Live Timing</h3>
+                <div class="timing-nav-bar">
+                <button type="button" class="timing-url-btn" id="timing-url-back" title="Go back" disabled>
+                    <i data-lucide="arrow-left" aria-hidden="true"></i>
+                </button>
                 <div class="timing-url-wrapper" id="timing-url-wrapper">
                     <i data-lucide="link" class="timing-url-icon" aria-hidden="true"></i>
                     <input type="url" id="timing-url-input" class="timing-url-input"
@@ -119,9 +123,10 @@
                     <button type="button" class="timing-url-btn" id="timing-url-paste" title="Paste URL">
                         <i data-lucide="clipboard" aria-hidden="true"></i>
                     </button>
-                    <button type="button" class="timing-url-btn timing-url-load" id="timing-url-load" title="Load URL">
-                        <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                    <button type="button" class="timing-url-btn timing-url-load" id="timing-url-load" title="Go">
+                        <i data-lucide="arrow-right" aria-hidden="true"></i>
                     </button>
+                </div>
                 </div>
                 <button class="btn-minimize-timing" id="btn-minimize-timing" title="Toggle Timing Panel" aria-label="Toggle Timing Panel">
                     <i data-lucide="chevron-down" aria-hidden="true"></i>
@@ -134,7 +139,7 @@
 
         <!-- Footer / Stats -->
         <footer class="app-footer">
-            <p>CatWindowTV &bull; Watch multiple videos simultaneously.</p>
+            <p>SleepyCatViewer &bull; Watch multiple videos simultaneously.</p>
             <div class="footer-links">
                 <span class="stat-badge"><i data-lucide="video" aria-hidden="true"></i> Slots: <span id="slot-count">0</span></span>
                 <span class="stat-badge"><i data-lucide="play-circle" aria-hidden="true"></i> Active: <span id="active-count">0</span></span>

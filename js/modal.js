@@ -1,4 +1,5 @@
 import { extractVideoId } from './utils.js';
+import { detectService } from './videoservices.js';
 
 export function initModal(elements, { onSubmit, showToast }) {
     const { urlModal, modalCloseBtn, btnModalCancel, urlForm, targetSlotInput, videoUrlInput } = elements;
@@ -39,7 +40,15 @@ export function initModal(elements, { onSubmit, showToast }) {
 
     function open(slotIndex, currentId = null) {
         targetSlotInput.value = slotIndex;
-        videoUrlInput.value = currentId ? `https://www.youtube.com/watch?v=${currentId}` : '';
+        // For generic embeds the stored id IS the full URL; for known services reconstruct a canonical URL
+        let displayValue = '';
+        if (currentId) {
+            const det = detectService(currentId);
+            if (det?.service === 'youtube') displayValue = `https://www.youtube.com/watch?v=${currentId}`;
+            else if (det?.service === 'vimeo') displayValue = `https://vimeo.com/${currentId}`;
+            else displayValue = currentId; // generic or unknown — show as-is
+        }
+        videoUrlInput.value = displayValue;
         toggleClearButton();
         urlModal.classList.add('active');
         setTimeout(() => videoUrlInput.focus(), 50);
