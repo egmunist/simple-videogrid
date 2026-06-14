@@ -235,20 +235,23 @@ export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddS
 
     // Init drag-and-drop sorting (once per grid instance)
     if (!videoGrid._sortable && typeof Sortable !== 'undefined') {
+        const isMobile = window.matchMedia('(max-width: 768px)').matches;
+        
         videoGrid._sortable = Sortable.create(videoGrid, {
-            animation:           150,
+            animation:           isMobile ? 50 : 150,   // Shorter animation on mobile
             ghostClass:          'slot-ghost',
             chosenClass:         'slot-chosen',
-            filter:              'button, input, iframe, a, .empty-state',  // Prevent drag from these elements
+            dragClass:           'slot-drag',           // Custom class for dragging element
+            filter:              'button, input, iframe, a, .empty-state',
             preventOnFilter:     true,
-            touchStartThreshold: 5,       // Lower for easier mobile touch
-            delay:               0,       // No delay for responsive feel
+            touchStartThreshold: 10,
+            delay:               0,
             delayOnTouchOnly:    false,
-            scrollSensitivity:   30,      // Higher = less sensitive to scrolling
-            scrollSpeed:         15,      // Speed of auto-scroll during drag
-            swap:                true,    // Enable swap for smoother mobile experience
-            swapThreshold:       0.65,    // Threshold for swap
-            disabled:            !editMode,  // Only allow dragging when in edit mode
+            scrollSensitivity:   50,      // Higher = less sensitive
+            scrollSpeed:         20,
+            forceFallback:       isMobile ? true : false,  // Use fallback on mobile for better performance
+            easing:              'cubic-bezier(1, 0, 0, 1)',  // Linear easing for faster feel
+            disabled:            !editMode,
             onEnd: (evt) => {
                 const { oldDraggableIndex: from, newDraggableIndex: to } = evt;
                 if (from === to) return;
