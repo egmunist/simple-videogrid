@@ -1,5 +1,6 @@
 import { bindControls } from './player.js';
 import { getEmbedUrl } from './videoservices.js';
+import { initTouchSort } from './touch-sort.js';
 
 export const MAX_SLOTS = 16;
 
@@ -236,37 +237,41 @@ export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddS
     videoGrid.classList.toggle('edit-mode', editMode);
 
     // Init drag-and-drop sorting (once per grid instance)
-    if (!videoGrid._sortable && typeof Sortable !== 'undefined') {
-        const isMobile = window.matchMedia('(max-width: 768px)').matches;
+    const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
-        videoGrid._sortable = Sortable.create(videoGrid, {
-            animation:           0,
-            ghostClass:          'slot-ghost',
-            chosenClass:         'slot-chosen',
-            dragClass:           'slot-drag',
-            filter:              'button, input, iframe, a, .empty-state',
-            preventOnFilter:     true,
-            touchStartThreshold: isMobile ? 3 : 10,
-            delay:               isMobile ? 30 : 0,
-            delayOnTouchOnly:    true,
-            fallbackTolerance:   3,
-            scrollSensitivity:   isMobile ? 150 : 100,
-            scrollSpeed:         40,
-            forceFallback:       false,
-            swapThreshold:       0.5,
-            invertSwap:          true,
-            disabled:            !editMode,
-            onEnd: (evt) => {
-                const { oldDraggableIndex: from, newDraggableIndex: to } = evt;
-                if (from === to) return;
-                [...videoGrid.querySelectorAll('.video-slot:not(.add-slot-card)')].forEach((s, i) => {
-                    s.dataset.index = i;
-                });
-                onReorder?.(from, to);
-            },
-        });
-    } else if (videoGrid._sortable) {
-        // Update sortable disabled state
-        videoGrid._sortable.option('disabled', !editMode);
+    if (isMobile) {
+        // Custom GPU-composited touch drag — bypasses SortableJS fallback entirely
+        if (!videoGrid._touchSort) {
+            videoGrid._touchSort = true;
+            initTouchSort(videoGrid, {
+                isDisabled: () => !videoGrid.classList.contains('edit-mode'),
+                onReorder,
+            });
+        }
+    } else {
+        // Desktop: SortableJS with native HTML5 DnD (no fallback needed)
+        if (!videoGrid._sortable && typeof Sortable !== 'undefined') {
+            videoGrid._sortable = Sortable.create(videoGrid, {
+                animation:        150,
+                ghostClass:       'slot-ghost',
+                chosenClass:      'slot-chosen',
+                dragClass:        'slot-drag',
+                filter:           'button, input, iframe, a, .empty-state',
+                preventOnFilter:  true,
+                swapThreshold:    0.5,
+                invertSwap:       true,
+                disabled:         !editMode,
+                onEnd: (evt) => {
+                    const { oldDraggableIndex: from, newDraggableIndex: to } = evt;
+                    if (from === to) return;
+                    [...videoGrid.querySelectorAll('.video-slot:not(.add-slot-card)')].forEach((s, i) => {
+                        s.dataset.index = i;
+                    });
+                    onReorder?.(from, to);
+                },
+            });
+        } else if (videoGrid._sortable) {
+            videoGrid._sortable.option('disabled', !editMode);
+        }
     }
 }

@@ -57,7 +57,7 @@ function render() {
             slotCountBadge.textContent   = state.slots.length;
             activeCountBadge.textContent = state.slots.filter(s => s.id !== null).length;
         },
-        forcedCols: userColumns,
+        forcedCols: effectiveCols(),
         presetButtons: [],
         editMode: editMode,
     });
@@ -201,19 +201,30 @@ btnPresetPlus.addEventListener('click', () => {
     setGridPreset(Math.min(MAX_SLOTS, current + 1));
 });
 
+function isLandscapeMobile() {
+    return window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
+}
+
+function effectiveCols() {
+    return isLandscapeMobile() ? Math.min(userColumns, 2) : userColumns;
+}
+
 // Column selector controls
 columnButtons.forEach(btn => {
     btn.addEventListener('click', () => {
         const cols = parseInt(btn.getAttribute('data-cols'), 10);
         userColumns = cols;
-        columnButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
         render();
     });
 });
 
-// Re-render on orientation change so preset active states stay in sync
-window.addEventListener('orientationchange', () => setTimeout(render, 100));
+// Re-render on orientation change, clamp cols if needed
+window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+        if (isLandscapeMobile() && userColumns > 2) userColumns = 2;
+        render();
+    }, 100);
+});
 
 // Init
 initTimingPanel();

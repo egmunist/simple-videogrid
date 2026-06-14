@@ -9,6 +9,10 @@
     <meta name="keywords" content="video wall, catwindowtv, multi stream, video grid">
     <meta name="theme-color" content="#06070b">
 
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-neon.png">
+    <link rel="apple-touch-icon" sizes="1024x1024" href="assets/logo-neon.png">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +41,7 @@
         <header class="app-header">
             <div class="logo-area">
                 <div class="logo-icon">
-                    <img src="assets/logo.png" alt="CatWindowTV Logo">
+                    <img src="assets/logo-neon.png" alt="CatWindowTV Logo">
                 </div>
                 <h1>CatWindow<span>TV</span></h1>
             </div>
@@ -106,12 +110,25 @@
         <div class="timing-panel" id="timing-panel">
             <div class="timing-header" id="timing-header">
                 <h3><i data-lucide="timer" aria-hidden="true"></i>Live Timing</h3>
+                <div class="timing-url-wrapper" id="timing-url-wrapper">
+                    <i data-lucide="link" class="timing-url-icon" aria-hidden="true"></i>
+                    <input type="url" id="timing-url-input" class="timing-url-input"
+                        value="https://livetiming.fiawec.com/session/"
+                        placeholder="https://livetiming.fiawec.com/session/"
+                        title="Live Timing URL" aria-label="Live Timing URL">
+                    <button type="button" class="timing-url-btn" id="timing-url-paste" title="Paste URL">
+                        <i data-lucide="clipboard" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="timing-url-btn timing-url-load" id="timing-url-load" title="Load URL">
+                        <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                    </button>
+                </div>
                 <button class="btn-minimize-timing" id="btn-minimize-timing" title="Toggle Timing Panel" aria-label="Toggle Timing Panel">
                     <i data-lucide="chevron-down" aria-hidden="true"></i>
                 </button>
             </div>
             <div class="timing-content" id="timing-content">
-                <iframe src="https://livetiming.fiawec.com/session/" title="Live Timing" frameborder="0"></iframe>
+                <iframe id="timing-iframe" src="https://livetiming.fiawec.com/session/" title="Live Timing" frameborder="0"></iframe>
             </div>
         </div>
 

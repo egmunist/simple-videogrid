@@ -74,34 +74,37 @@
 
 .logo-area {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.5rem;
 }
 
 .logo-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: var(--radius-md);
+    width: 96px;
+    height: 96px;
+    border-radius: var(--radius-lg);
     background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 20px var(--primary-glow);
+    box-shadow: 0 0 28px var(--primary-glow);
     animation: pulseGlow 4s infinite alternate;
     overflow: hidden;
+    flex-shrink: 0;
 }
 
 .logo-icon img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
 }
 
 .logo-area h1 {
-    font-size: 1.75rem;
+    font-size: 1.5rem;
     font-weight: 800;
     letter-spacing: -0.5px;
+    text-align: center;
     background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -111,6 +114,18 @@
     background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+}
+
+/* Mobile: slightly smaller icon */
+@media (max-width: 767px) {
+    .logo-icon {
+        width: 72px;
+        height: 72px;
+    }
+
+    .logo-area h1 {
+        font-size: 1.3rem;
+    }
 }
 
 /* Controls Panel */
@@ -171,6 +186,14 @@
 @media (min-width: 1024px) {
     .divider {
         display: block;
+    }
+}
+
+/* Landscape mobile: only show 1 & 2 column buttons */
+@media (orientation: landscape) and (max-height: 500px) {
+    .btn-column-selector[data-cols="3"],
+    .btn-column-selector[data-cols="4"] {
+        display: none;
     }
 }
 
