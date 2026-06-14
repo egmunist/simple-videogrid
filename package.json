@@ -13,7 +13,7 @@
     "lint:fix": "eslint . --fix",
     "db:init": "psql sleepycatviewer < init.sql",
     "db:create-user": "node scripts/add-user.js",
-    "prepare": "husky"
+    "prepare": "node -e \"if (process.env.NODE_ENV !== 'production' && process.env.CI !== 'true') { require('child_process').execSync('husky', {stdio: 'inherit'}) }\""
   },
   "lint-staged": {
     "*.js": "eslint"
