@@ -16,7 +16,6 @@ const btnPresetMinus   = document.getElementById('btn-preset-minus');
 const btnPresetPlus    = document.getElementById('btn-preset-plus');
 const columnButtons    = document.querySelectorAll('.btn-column-selector');
 const btnEditMode      = document.getElementById('btn-edit-mode');
-const btnAddSlot       = document.getElementById('btn-add-slot');
 const btnPauseAll      = document.getElementById('btn-pause-all');
 const btnShare         = document.getElementById('btn-share');
 const btnClear         = document.getElementById('btn-clear');
@@ -177,7 +176,6 @@ function setClearMode(mode) {
 }
 
 // Header controls
-btnAddSlot.addEventListener('click', addNewSlot);
 btnShare.addEventListener('click', () => generateShareLink(toastEl));
 
 // Edit mode toggle
