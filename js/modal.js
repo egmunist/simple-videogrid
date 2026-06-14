@@ -3,21 +3,44 @@ import { extractVideoId } from './utils.js';
 export function initModal(elements, { onSubmit, showToast }) {
     const { urlModal, modalCloseBtn, btnModalCancel, urlForm, targetSlotInput, videoUrlInput } = elements;
     const btnPasteUrl = document.getElementById('btn-paste-url');
+    const btnClearInput = document.getElementById('btn-clear-input');
+
+    function toggleClearButton() {
+        if (btnClearInput) {
+            btnClearInput.style.display = videoUrlInput.value.trim() ? 'flex' : 'none';
+        }
+    }
+
     if (btnPasteUrl) {
-        btnPasteUrl.addEventListener('click', async () => {
+        btnPasteUrl.addEventListener('click', async (e) => {
+            e.preventDefault();
             try {
                 const text = await navigator.clipboard.readText();
                 videoUrlInput.value = text;
+                toggleClearButton();
                 videoUrlInput.focus();
-            } catch {
+            } catch (err) {
                 showToast('Could not access clipboard. Please paste manually.');
+                console.error('Clipboard error:', err);
             }
         });
     }
 
+    if (btnClearInput) {
+        btnClearInput.addEventListener('click', (e) => {
+            e.preventDefault();
+            videoUrlInput.value = '';
+            toggleClearButton();
+            videoUrlInput.focus();
+        });
+    }
+
+    videoUrlInput.addEventListener('input', toggleClearButton);
+
     function open(slotIndex, currentId = null) {
         targetSlotInput.value = slotIndex;
         videoUrlInput.value = currentId ? `https://www.youtube.com/watch?v=${currentId}` : '';
+        toggleClearButton();
         urlModal.classList.add('active');
         setTimeout(() => videoUrlInput.focus(), 50);
     }
@@ -25,6 +48,7 @@ export function initModal(elements, { onSubmit, showToast }) {
     function close() {
         urlModal.classList.remove('active');
         videoUrlInput.value = '';
+        toggleClearButton();
     }
 
     urlForm.addEventListener('submit', (e) => {

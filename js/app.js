@@ -44,8 +44,9 @@ function render() {
                 } else {
                     showToast(toastEl, 'Invalid video URL or ID. Please check and try again.');
                 }
-            } catch {
-                showToast(toastEl, 'Could not access clipboard. Please paste manually.');
+            } catch (err) {
+                console.error('Clipboard error:', err);
+                showToast(toastEl, 'Could not access clipboard. Use the add video button instead.');
             }
         },
         onReorder:    (from, to) => {

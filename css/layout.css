@@ -115,24 +115,29 @@
 
 /* Controls Panel */
 .controls-panel {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem 1.5rem;
     background: var(--bg-surface);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border-color);
-    padding: 1.5rem;
+    padding: 1rem 1.5rem;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
     width: 100%;
-    justify-items: center;
 }
 
 @media (min-width: 1024px) {
     .controls-panel {
-        grid-template-columns: auto auto auto auto 1fr auto;
-        align-items: center;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+    }
+
+    .controls-spacer {
+        flex: 1;
     }
 }
 

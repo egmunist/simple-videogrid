@@ -49,7 +49,7 @@
 .video-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 1.5rem;
+    gap: 0.25rem;
     width: 100%;
     margin-bottom: 2rem;
     transition: grid-template-columns var(--transition-normal), gap var(--transition-normal);
@@ -65,7 +65,7 @@
     flex-direction: column;
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
+    border-radius: 0;
     box-shadow: var(--shadow-md);
     overflow: hidden;
     backdrop-filter: blur(12px);

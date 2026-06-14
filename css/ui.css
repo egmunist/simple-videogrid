@@ -110,6 +110,16 @@
     transition: var(--transition-fast);
 }
 
+.preset-input::-webkit-outer-spin-button,
+.preset-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.preset-input[type="number"] {
+    -moz-appearance: textfield;
+}
+
 .preset-input:hover {
     border-color: rgba(99, 102, 241, 0.6);
     background: rgba(0, 0, 0, 0.5);
@@ -365,6 +375,32 @@
 }
 
 .btn-paste-url i {
+    width: 16px;
+    height: 16px;
+}
+
+.btn-clear-input {
+    position: absolute;
+    right: 0.6rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0.3rem;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    transition: var(--transition-fast);
+}
+
+.btn-clear-input:hover {
+    color: var(--danger);
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.btn-clear-input i {
     width: 16px;
     height: 16px;
 }

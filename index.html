@@ -71,19 +71,16 @@
 
                 <div class="divider"></div>
 
+                <div class="controls-spacer"></div>
+
                 <div class="control-group">
                     <div class="action-buttons">
                         <button class="btn btn-secondary" id="btn-edit-mode" title="Enter edit mode to reorder cards (tap-friendly on mobile)">
                             <i data-lucide="arrow-up-down" aria-hidden="true"></i><span class="btn-label"> Reorder</span>
                         </button>
                         <button class="btn btn-secondary" id="btn-pause-all" title="Pause all videos">
-                            <i data-lucide="pause" aria-hidden="true"></i><span class="btn-label"> Pause All</span>
+                            <i data-lucide="play" aria-hidden="true"></i><span class="btn-label"> Play All</span>
                         </button>
-                    </div>
-                </div>
-
-                <div class="control-group">
-                    <div class="action-buttons">                  
                         <button class="btn btn-secondary" id="btn-clear" title="Clear all videos and resets layout">
                             <i data-lucide="trash-2" aria-hidden="true"></i><span class="btn-label"> Clear All</span>
                         </button>
@@ -92,7 +89,6 @@
                         </button>
                     </div>
                 </div>
-                <div class="divider"></div>
             </div>
         </header>
 
@@ -146,6 +142,9 @@
                     <i data-lucide="link" class="input-icon" aria-hidden="true"></i>
                     <button type="button" class="btn-paste-url" id="btn-paste-url" title="Paste from clipboard">
                         <i data-lucide="clipboard" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="btn-clear-input" id="btn-clear-input" title="Clear input" style="display: none;">
+                        <i data-lucide="x" aria-hidden="true"></i>
                     </button>
                 </div>
                 <div class="modal-actions">
