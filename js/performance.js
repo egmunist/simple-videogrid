@@ -6,10 +6,12 @@ export function initFullscreenPerf() {
     const blanked   = new Map(); // iframe → original src
     let timingSrc   = null;
 
-    document.addEventListener('scv:fullscreen', ({ detail: { entering } }) => {
+    document.addEventListener('scv:fullscreen', ({ detail: { entering, slotEl } }) => {
         document.body.classList.toggle('has-fullscreen', entering);
 
-        const timingIframe = document.getElementById('timing-iframe');
+        const timingIframe    = document.getElementById('timing-iframe');
+        // The iframe inside the fullscreen slot — must never be touched
+        const fullscreenIframe = slotEl?.querySelector('iframe');
 
         if (entering) {
             // Blank live timing — it's a constantly-updating page that eats
@@ -19,10 +21,9 @@ export function initFullscreenPerf() {
                 timingIframe.src = 'about:blank';
             }
 
-            // Free all background video slots.
-            // YouTube: send pauseVideo (preserves buffer + position).
-            // Everything else: replace src with about:blank (kills decoder entirely).
+            // Free all BACKGROUND video slots — skip the one actually playing.
             document.querySelectorAll('#video-grid iframe').forEach(iframe => {
+                if (iframe === fullscreenIframe) return; // never touch the active video
                 if (!iframe.src || iframe.src === 'about:blank') return;
                 const src = iframe.src;
                 if (src.includes('youtube') || src.includes('youtube-nocookie')) {
