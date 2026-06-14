@@ -239,12 +239,15 @@ export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddS
             animation:           150,
             ghostClass:          'slot-ghost',
             chosenClass:         'slot-chosen',
-            handle:              '.btn-drag-handle',  // Only drag via the handle
-            filter:              '.add-slot-card, button:not(.btn-drag-handle), input, a, .empty-state',
+            filter:              'button, input, iframe, a, .empty-state',  // Prevent drag from these elements
             preventOnFilter:     true,
-            touchStartThreshold: 10,     // Small threshold for touch
-            delay:               0,      // No delay
+            touchStartThreshold: 5,       // Lower for easier mobile touch
+            delay:               0,       // No delay for responsive feel
             delayOnTouchOnly:    false,
+            scrollSensitivity:   30,      // Higher = less sensitive to scrolling
+            scrollSpeed:         15,      // Speed of auto-scroll during drag
+            swap:                true,    // Enable swap for smoother mobile experience
+            swapThreshold:       0.65,    // Threshold for swap
             disabled:            !editMode,  // Only allow dragging when in edit mode
             onEnd: (evt) => {
                 const { oldDraggableIndex: from, newDraggableIndex: to } = evt;

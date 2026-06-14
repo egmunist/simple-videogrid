@@ -548,6 +548,13 @@ body:has(.video-slot:-webkit-full-screen) .timing-panel {
     -webkit-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
+    cursor: grab;
+    border-color: var(--primary);
+    border-width: 2px;
+}
+
+.video-grid.edit-mode .video-slot:active {
+    cursor: grabbing;
 }
 
 /* Hide iframes and disable interaction in edit mode */
@@ -562,37 +569,25 @@ body:has(.video-slot:-webkit-full-screen) .timing-panel {
     touch-action: none;
 }
 
-/* Make drag handle much more prominent and tappable in edit mode */
+/* Make drag handle much more prominent in edit mode */
 .video-grid.edit-mode .btn-drag-handle {
     opacity: 1;
     color: var(--primary);
     cursor: grab;
-    touch-action: none;
     font-size: 1.2em;
-}
 }
 
 .video-grid.edit-mode .btn-drag-handle:active {
     cursor: grabbing;
 }
 
-/* Show visual overlay in edit mode */
-.video-grid.edit-mode .video-slot {
-    border-color: var(--primary);
-    border-width: 2px;
-}
-
-.video-grid.edit-mode .video-slot:hover {
-    transform: none;
-    box-shadow: var(--shadow-md), 0 0 0 2px var(--primary);
-}
-
-/* Highlight slot when being dragged in edit mode */
+/* Show visual highlight when dragging */
 .video-grid.edit-mode .slot-chosen {
     z-index: 10;
-    transform: scale(1.05);
+    opacity: 1;
+    box-shadow: var(--shadow-lg), 0 0 0 2px var(--primary);
 }
 
 .video-grid.edit-mode .slot-ghost {
-    opacity: 0.25;
+    opacity: 0.5;
 }
