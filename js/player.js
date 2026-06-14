@@ -89,7 +89,11 @@ export function bindControls(contentEl, slotEl, { onOpenModal, onRemoveSlot, slo
         if (document.fullscreenElement || document.webkitFullscreenElement) {
             (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document);
         } else {
-            (slotEl.requestFullscreen ?? slotEl.webkitRequestFullscreen)?.call(slotEl);
+            // Request fullscreen on the iframe itself — gives the OS/hardware
+            // direct access to the video pipeline on Android, avoiding the
+            // compositing overhead of element fullscreen on the wrapper div.
+            const fsTarget = iframe ?? slotEl;
+            (fsTarget.requestFullscreen ?? fsTarget.webkitRequestFullscreen)?.call(fsTarget);
         }
     });
 

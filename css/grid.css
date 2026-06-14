@@ -266,6 +266,16 @@
     }
 }
 
+/* On touch devices, drop backdrop-filter entirely — it forces GPU compositing
+   on the parent stack and contends with the hardware video decoder on Android. */
+@media (hover: none) and (pointer: coarse) {
+    .slot-bottom-bar {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: linear-gradient(180deg, #12141d 0%, #0a0c14 100%);
+    }
+}
+
 .video-slot.slot-minimized {
     align-self: start;
     grid-column: 1 / -1; /* span all columns so cards below move up */
