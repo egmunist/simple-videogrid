@@ -3,6 +3,7 @@ import { renderGrid, MAX_SLOTS } from './grid.js';
 import { initModal } from './modal.js';
 import { generateShareLink, showToast } from './share.js';
 import { initTimingPanel } from './timing.js';
+import { initFullscreenPerf } from './performance.js';
 import { showConfirm } from './confirm-modal.js';
 import { sendCommand } from './utils.js';
 import { extractVideoId } from './videoservices.js';
@@ -254,6 +255,7 @@ function initMobileScrollbar() {
 
 // Init
 initTimingPanel();
+initFullscreenPerf();
 initMobileScrollbar();
 loadState();
 render();

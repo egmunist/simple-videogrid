@@ -115,6 +115,9 @@ export function bindControls(contentEl, slotEl, { onOpenModal, onRemoveSlot, slo
         swapIcon(fullscreenBtn, isFullscreen ? 'minimize' : 'maximize');
         fullscreenBtn.title = isFullscreen ? 'Exit Full Screen' : 'Full Screen Slot';
 
+        // Notify performance manager to free/restore background iframes
+        document.dispatchEvent(new CustomEvent('scv:fullscreen', { detail: { entering: isFullscreen, slotEl } }));
+
         if (isFullscreen) {
             showBar();
             slotEl.addEventListener('mousemove', showBar);

@@ -107,7 +107,7 @@ function createVideoSlot(slot, slotEl, { onOpenModal, onRemoveSlot }) {
             <iframe
                 src="${embedUrl}"
                 title="Loading..."
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
                 referrerpolicy="strict-origin-when-cross-origin"
                 allowfullscreen>
             </iframe>
