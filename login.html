@@ -17,43 +17,52 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--bg-main);
+            background: var(--bg-base);
             font-family: 'Roboto', sans-serif;
             padding: 1.5rem;
+            overflow: hidden;
         }
 
-        /* Background glows */
-        .glow {
+        /* Background glows — same as index */
+        .ambient-glow {
             position: fixed;
             border-radius: 50%;
             filter: blur(140px);
             pointer-events: none;
             z-index: 0;
+            opacity: 0.45;
+            animation: pulseGlow 4s infinite alternate;
         }
         .glow-1 {
             width: 500px; height: 500px;
             background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
             top: -150px; left: -150px;
-            opacity: 0.35;
         }
         .glow-2 {
-            width: 400px; height: 400px;
+            width: 450px; height: 450px;
             background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
             bottom: -100px; right: -100px;
-            opacity: 0.3;
+        }
+        .glow-3 {
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, var(--blue) 0%, transparent 70%);
+            top: 40%; left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.12;
         }
 
         .login-card {
             position: relative;
             z-index: 1;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
+            background: rgba(15, 17, 26, 0.75);
+            border: 1px solid rgba(99, 102, 241, 0.25);
             border-radius: var(--radius-lg);
-            padding: 2.5rem 2rem;
+            padding: 2.75rem 2.25rem;
             width: 100%;
-            max-width: 400px;
-            box-shadow: 0 24px 64px rgba(0,0,0,0.5);
-            backdrop-filter: blur(12px);
+            max-width: 420px;
+            box-shadow: 0 0 60px rgba(99, 102, 241, 0.12), 0 24px 64px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
         }
 
         .login-logo {
@@ -61,18 +70,26 @@
             flex-direction: column;
             align-items: center;
             gap: 0.75rem;
-            margin-bottom: 2rem;
+            margin-bottom: 2.25rem;
         }
 
-        .login-logo img {
-            width: 72px;
-            height: 72px;
+        .login-logo-icon {
+            width: 80px;
+            height: 80px;
             border-radius: var(--radius-lg);
-            box-shadow: 0 0 28px var(--primary-glow);
+            overflow: hidden;
+            box-shadow: 0 0 32px var(--primary-glow);
+            animation: pulseGlow 4s infinite alternate;
+        }
+
+        .login-logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .login-logo h1 {
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             font-weight: 800;
             background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
             -webkit-background-clip: text;
@@ -88,6 +105,7 @@
         .login-logo p {
             font-size: 0.85rem;
             color: var(--text-muted);
+            letter-spacing: 0.3px;
         }
 
         .form-group {
@@ -96,10 +114,10 @@
 
         label {
             display: block;
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 1.2px;
             color: var(--text-muted);
             margin-bottom: 0.4rem;
         }
@@ -107,13 +125,13 @@
         input[type="email"],
         input[type="password"] {
             width: 100%;
-            background: rgba(0,0,0,0.3);
-            border: 1px solid var(--border-color);
+            background: rgba(99, 102, 241, 0.06);
+            border: 1px solid rgba(99, 102, 241, 0.2);
             border-radius: var(--radius-md);
             color: var(--text-main);
             font-family: inherit;
             font-size: 0.95rem;
-            padding: 0.7rem 1rem;
+            padding: 0.75rem 1rem;
             transition: border-color 0.2s, box-shadow 0.2s;
             outline: none;
         }
@@ -121,13 +139,21 @@
         input[type="email"]:focus,
         input[type="password"]:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(99,102,241,0.2);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        input::placeholder { color: rgba(255,255,255,0.2); }
+
+        .divider-line {
+            height: 1px;
+            background: rgba(99, 102, 241, 0.15);
+            margin: 1.5rem 0;
         }
 
         .btn-login {
             width: 100%;
-            margin-top: 1.5rem;
-            padding: 0.8rem;
+            padding: 0.85rem;
             background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
             color: #fff;
             border: none;
@@ -136,20 +162,21 @@
             font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
-            transition: opacity 0.2s, transform 0.1s;
+            transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
             letter-spacing: 0.3px;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
         }
 
-        .btn-login:hover  { opacity: 0.9; }
+        .btn-login:hover  { opacity: 0.9; box-shadow: 0 0 30px rgba(99, 102, 241, 0.5); }
         .btn-login:active { transform: scale(0.98); }
-        .btn-login:disabled { opacity: 0.5; cursor: default; }
+        .btn-login:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
 
         .error-msg {
             display: none;
             margin-top: 1rem;
             padding: 0.65rem 1rem;
-            background: rgba(239,68,68,0.12);
-            border: 1px solid rgba(239,68,68,0.3);
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
             border-radius: var(--radius-sm);
             color: #f87171;
             font-size: 0.875rem;
@@ -160,12 +187,15 @@
     </style>
 </head>
 <body>
-    <div class="glow glow-1"></div>
-    <div class="glow glow-2"></div>
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
 
     <div class="login-card">
         <div class="login-logo">
-            <img src="assets/logo-neon.png" alt="SleepyCatViewer">
+            <div class="login-logo-icon">
+                <img src="assets/logo-neon.png" alt="SleepyCatViewer">
+            </div>
             <h1>SleepyCat<span>Viewer</span></h1>
             <p>Sign in to your account</p>
         </div>
@@ -181,6 +211,7 @@
                 <input type="password" id="password" name="password"
                     placeholder="••••••••" autocomplete="current-password" required>
             </div>
+            <div class="divider-line"></div>
             <button type="submit" class="btn-login" id="btn-login">Sign In</button>
             <div class="error-msg" id="error-msg"></div>
         </form>
@@ -191,7 +222,6 @@
         const btn     = document.getElementById('btn-login');
         const errorEl = document.getElementById('error-msg');
 
-        // Preserve redirect param from URL
         const redirect = new URLSearchParams(location.search).get('redirect') || '/';
 
         function showError(msg) {

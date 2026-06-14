@@ -4,6 +4,10 @@ Watch multiple videos simultaneously in a customizable video grid.
 
 ## Running locally
 
+### Frontend only (no auth)
+
+If you just want to test the UI without authentication:
+
 ```bash
 python3 -m http.server 8000
 ```
@@ -11,6 +15,55 @@ python3 -m http.server 8000
 Then open `http://localhost:8000`.
 
 > No build step required — native ES modules, no bundler.
+
+### Full stack (with auth & Postgres)
+
+**1. Install and start Postgres:**
+```bash
+brew install postgresql@16
+brew services start postgresql@16
+```
+
+**2. Create the database and copy env:**
+```bash
+psql postgres -c "CREATE DATABASE sleepycatviewer;"
+cp .env.example .env
+```
+
+Edit `.env` — set `DATABASE_URL` to your local connection and update `JWT_SECRET` to a random string:
+```
+DATABASE_URL=postgresql://emi@localhost:5432/sleepycatviewer
+JWT_SECRET=your-secure-random-string-here
+```
+
+**3. Install dependencies:**
+```bash
+npm install
+```
+
+**4. Initialize the database schema** (creates `users` and `user_grids` tables):
+```bash
+npm run db:init
+```
+
+> Re-run this after pulling changes that update `init.sql` — it uses `CREATE TABLE IF NOT EXISTS` so it's safe to run multiple times.
+
+**5. Create a user:**
+```bash
+npm run db:create-user your@email.com yourpassword
+```
+
+**6. Start the server:**
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000` and log in. Your video grid is saved per user in Postgres and restored on every login, across any device.
+
+**Stop Postgres when done:**
+```bash
+brew services stop postgresql@16
+```
 
 ## Project structure
 
