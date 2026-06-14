@@ -119,14 +119,15 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 2rem;
+    gap: 1.5rem;
     background: var(--bg-surface);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border-color);
-    padding: 1rem 1.25rem;
+    padding: 1.5rem;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
+    width: 100%;
 }
 
 .control-group {
@@ -146,11 +147,20 @@
 
 .divider {
     display: none;
+    height: 30px;
+    width: 1px;
+    background: var(--border-color);
 }
 
 .action-buttons {
     display: flex;
     gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .divider {
+        display: block;
+    }
 }
 
 /* Portrait mobile: center header, icon-only action buttons */
