@@ -534,3 +534,53 @@ body:has(.video-slot:-webkit-full-screen) .timing-panel {
         gap: 1rem;
     }
 }
+
+/* ==========================================================================
+   Edit Mode Styles
+   ========================================================================== */
+.video-grid.edit-mode {
+    pointer-events: auto;
+}
+
+/* Hide iframes and disable interaction in edit mode */
+.video-grid.edit-mode .video-player {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.video-grid.edit-mode .video-player iframe {
+    pointer-events: none;
+}
+
+/* Make drag handle much more prominent and tappable in edit mode */
+.video-grid.edit-mode .btn-drag-handle {
+    opacity: 1;
+    color: var(--primary);
+    transform: scale(1.3);
+    cursor: grab;
+}
+
+.video-grid.edit-mode .btn-drag-handle:active {
+    cursor: grabbing;
+}
+
+/* Show visual overlay in edit mode */
+.video-grid.edit-mode .video-slot {
+    border-color: var(--primary);
+    border-width: 2px;
+}
+
+.video-grid.edit-mode .video-slot:hover {
+    transform: none;
+    box-shadow: var(--shadow-md), 0 0 0 2px var(--primary);
+}
+
+/* Highlight slot when being dragged in edit mode */
+.video-grid.edit-mode .slot-chosen {
+    z-index: 10;
+    transform: scale(1.05);
+}
+
+.video-grid.edit-mode .slot-ghost {
+    opacity: 0.25;
+}
