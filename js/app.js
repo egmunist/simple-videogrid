@@ -4,7 +4,8 @@ import { initModal } from './modal.js';
 import { generateShareLink, showToast } from './share.js';
 import { initTimingPanel } from './timing.js';
 import { showConfirm } from './confirm-modal.js';
-import { sendCommand, extractVideoId } from './utils.js';
+import { sendCommand } from './utils.js';
+import { extractVideoId } from './videoservices.js';
 
 // DOM references
 const videoGrid        = document.getElementById('video-grid');
@@ -122,20 +123,19 @@ function swapBtnIcon(btn, iconName) {
 }
 
 // Pause / Play All toggle
-let allPaused = false;
-
 function syncPauseBtn() {
     const label = btnPauseAll.querySelector('.btn-label');
-    swapBtnIcon(btnPauseAll, allPaused ? 'play' : 'pause');
-    label.textContent = allPaused ? ' Play All'       : ' Pause All';
-    btnPauseAll.title = allPaused ? 'Play all videos' : 'Pause all videos';
+    swapBtnIcon(btnPauseAll, state.pausedState ? 'play' : 'pause');
+    label.textContent = state.pausedState ? ' Play All'       : ' Pause All';
+    btnPauseAll.title = state.pausedState ? 'Play all videos' : 'Pause all videos';
 }
 
 btnPauseAll.addEventListener('click', () => {
-    allPaused = !allPaused;
+    state.pausedState = !state.pausedState;
     videoGrid.querySelectorAll('iframe').forEach(iframe =>
-        sendCommand(iframe, allPaused ? 'pauseVideo' : 'playVideo')
+        sendCommand(iframe, state.pausedState ? 'pauseVideo' : 'playVideo')
     );
+    saveState();
     syncPauseBtn();
 });
 
@@ -219,4 +219,5 @@ window.addEventListener('orientationchange', () => setTimeout(render, 100));
 initTimingPanel();
 loadState();
 render();
+syncPauseBtn();
 setClearMode(sessionStorage.getItem(RESTORE_KEY) ? 'restore' : 'clear');

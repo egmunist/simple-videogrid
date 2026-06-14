@@ -88,32 +88,38 @@ export function bindControls(contentEl, slotEl, { onOpenModal, onRemoveSlot }) {
 
     const bottomBar = contentEl.querySelector('.slot-bottom-bar');
     let hideBarTimer = null;
+    let isFullscreen = false;
 
     function showBar() {
+        if (!isFullscreen) return;
         bottomBar.classList.remove('bar-hidden');
         slotEl.classList.remove('cursor-hidden');
         clearTimeout(hideBarTimer);
         hideBarTimer = setTimeout(() => {
-            const isFs = document.fullscreenElement === slotEl || document.webkitFullscreenElement === slotEl;
-            if (isFs) {
+            if (isFullscreen) {
                 bottomBar.classList.add('bar-hidden');
                 slotEl.classList.add('cursor-hidden');
             }
-        }, 3000);
+        }, 4000);
     }
 
     function onFsChange() {
-        const isFs = document.fullscreenElement === slotEl || document.webkitFullscreenElement === slotEl;
-        swapIcon(fullscreenBtn, isFs ? 'minimize' : 'maximize');
-        fullscreenBtn.title = isFs ? 'Exit Full Screen' : 'Full Screen Slot';
-        if (isFs) {
+        isFullscreen = document.fullscreenElement === slotEl || document.webkitFullscreenElement === slotEl;
+        swapIcon(fullscreenBtn, isFullscreen ? 'minimize' : 'maximize');
+        fullscreenBtn.title = isFullscreen ? 'Exit Full Screen' : 'Full Screen Slot';
+
+        if (isFullscreen) {
             showBar();
             slotEl.addEventListener('mousemove', showBar);
-            slotEl.addEventListener('touchstart', showBar, { passive: true });
+            slotEl.addEventListener('touchmove', showBar, { passive: true });
+            slotEl.addEventListener('click', showBar);
+            document.addEventListener('touchstart', showBar, { passive: true });
         } else {
             clearTimeout(hideBarTimer);
             slotEl.removeEventListener('mousemove', showBar);
-            slotEl.removeEventListener('touchstart', showBar);
+            slotEl.removeEventListener('touchmove', showBar);
+            slotEl.removeEventListener('click', showBar);
+            document.removeEventListener('touchstart', showBar);
             bottomBar.classList.remove('bar-hidden');
             slotEl.classList.remove('cursor-hidden');
         }

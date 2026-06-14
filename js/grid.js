@@ -1,4 +1,5 @@
 import { bindControls } from './player.js';
+import { getEmbedUrl } from './videoservices.js';
 
 export const MAX_SLOTS = 16;
 
@@ -98,10 +99,11 @@ function createEmptySlot(slotEl, { onOpenModal, onRemoveSlot, onPasteSlot }) {
 function createVideoSlot(slot, slotEl, { onOpenModal, onRemoveSlot }) {
     const contentEl = document.createElement('div');
     contentEl.className = 'slot-content';
+    const embedUrl = getEmbedUrl(slot.id) || `https://www.youtube-nocookie.com/embed/${slot.id}?autoplay=1&mute=1&enablejsapi=1&rel=0`;
     contentEl.innerHTML = `
         <div class="video-player">
             <iframe
-                src="https://www.youtube-nocookie.com/embed/${slot.id}?autoplay=1&mute=1&enablejsapi=1&rel=0"
+                src="${embedUrl}"
                 title="Loading..."
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerpolicy="strict-origin-when-cross-origin"
@@ -238,19 +240,21 @@ export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddS
         const isMobile = window.matchMedia('(max-width: 768px)').matches;
 
         videoGrid._sortable = Sortable.create(videoGrid, {
-            animation:           isMobile ? 0 : 150,   // No animation on mobile (too slow)
+            animation:           0,
             ghostClass:          'slot-ghost',
             chosenClass:         'slot-chosen',
             dragClass:           'slot-drag',
             filter:              'button, input, iframe, a, .empty-state',
             preventOnFilter:     true,
-            touchStartThreshold: isMobile ? 4 : 10,
-            delay:               isMobile ? 100 : 0,   // Small delay on touch to avoid scroll conflicts
+            touchStartThreshold: isMobile ? 3 : 10,
+            delay:               isMobile ? 30 : 0,
             delayOnTouchOnly:    true,
-            fallbackTolerance:   5,
-            scrollSensitivity:   50,
-            scrollSpeed:         20,
-            forceFallback:       isMobile,             // Required for iOS Safari touch DnD
+            fallbackTolerance:   3,
+            scrollSensitivity:   isMobile ? 150 : 100,
+            scrollSpeed:         40,
+            forceFallback:       false,
+            swapThreshold:       0.5,
+            invertSwap:          true,
             disabled:            !editMode,
             onEnd: (evt) => {
                 const { oldDraggableIndex: from, newDraggableIndex: to } = evt;
