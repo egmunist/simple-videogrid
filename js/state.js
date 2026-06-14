@@ -1,8 +1,14 @@
 const STORAGE_KEY = 'streamgrid_state';
-const VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+const YOUTUBE_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+const VIMEO_ID_RE  = /^\d+$/;
+const GENERIC_URL_RE = /^https?:\/\/.+/i;
 
 function sanitizeId(id) {
-    return typeof id === 'string' && VIDEO_ID_RE.test(id) ? id : null;
+    if (typeof id !== 'string') return null;
+    if (YOUTUBE_ID_RE.test(id))  return id;  // YouTube 11-char ID
+    if (VIMEO_ID_RE.test(id))    return id;  // Vimeo numeric ID
+    if (GENERIC_URL_RE.test(id)) return id;  // Generic embed URL
+    return null;
 }
 
 export const state = { slots: [], pausedState: false };
@@ -13,8 +19,8 @@ function initializeDefaultGrid() {
 
 export function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ slots: state.slots, pausedState: state.pausedState }));
-    const videoIds = state.slots.map(s => s.id || '').join(',');
-    window.history.replaceState({}, document.title, `${window.location.pathname}?v=${videoIds}`);
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state.slots.map(s => ({ id: s.id }))))));
+    window.history.replaceState({}, document.title, `${window.location.pathname}?grid=${encoded}`);
 }
 
 export function loadState() {
@@ -48,8 +54,8 @@ export function loadState() {
             if (parsed && Array.isArray(parsed.slots)) {
                 state.slots = parsed.slots;
                 state.pausedState = parsed.pausedState ?? false;
-                const videoIds = state.slots.map(s => s.id || '').join(',');
-                window.history.replaceState({}, document.title, `${window.location.pathname}?v=${videoIds}`);
+                const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state.slots.map(s => ({ id: s.id }))))));
+                window.history.replaceState({}, document.title, `${window.location.pathname}?grid=${encoded}`);
                 return;
             }
         } catch (e) {
