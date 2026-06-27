@@ -13,6 +13,8 @@
     "lint:fix": "eslint . --fix",
     "db:init": "psql sleepycatviewer < init.sql",
     "db:create-user": "node scripts/add-user.js",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
     "prepare": "node -e \"if (process.env.NODE_ENV !== 'production' && process.env.CI !== 'true') { require('child_process').execSync('husky', {stdio: 'inherit'}) }\""
   },
   "lint-staged": {
@@ -20,6 +22,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.61.1",
     "dotenv": "^16.4.5",
     "eslint": "^10.5.0",
     "globals": "^17.6.0",
