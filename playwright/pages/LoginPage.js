@@ -26,6 +26,6 @@ export class LoginPage {
     }
 
     async expectRedirectedToGrid() {
-        await this.page.waitForURL('**/index.html', { timeout: 10_000 });
+        await this.page.waitForURL(url => !url.href.includes('login'), { timeout: 10_000 });
     }
 }

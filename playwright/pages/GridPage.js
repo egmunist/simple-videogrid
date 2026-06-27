@@ -32,7 +32,7 @@ export class GridPage {
             await this.page.locator('#email').fill(process.env.TEST_USER_EMAIL ?? 'test@sleepycat.dev');
             await this.page.locator('#password').fill(process.env.TEST_USER_PASSWORD ?? 'testpassword123');
             await this.page.locator('#btn-login').click();
-            await this.page.waitForURL('**/index.html');
+            await this.page.waitForURL(url => !url.href.includes('login'));
         }
     }
 
