@@ -5,7 +5,7 @@ import { generateShareLink, showToast } from './share.js';
 import { initTimingPanel } from './timing.js';
 import { initFullscreenPerf } from './performance.js';
 import { showConfirm } from './confirm-modal.js';
-import { sendCommand } from './utils.js';
+import { sendCommand, readClipboard } from './utils.js';
 import { extractVideoId } from './videoservices.js';
 
 // DOM references
@@ -37,7 +37,7 @@ function render() {
         onAddSlot:    addNewSlot,
         onPasteSlot:  async (index) => {
             try {
-                const text    = await navigator.clipboard.readText();
+                const text    = await readClipboard();
                 const videoId = extractVideoId(text);
                 if (videoId) {
                     state.slots[index].id = videoId;
@@ -221,6 +221,8 @@ columnButtons.forEach(btn => {
         const cols = parseInt(btn.getAttribute('data-cols'), 10);
         userColumns = cols;
         state.columns = cols;
+        columnButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
         saveState();
         render();
     });

@@ -1,3 +1,5 @@
+import { readClipboard } from './utils.js';
+
 const STORAGE_KEY = 'catvtv_timing_url';
 
 export function initTimingPanel() {
@@ -54,7 +56,7 @@ export function initTimingPanel() {
     pasteBtn?.addEventListener('click', async (e) => {
         e.stopPropagation();
         try {
-            const text = await navigator.clipboard.readText();
+            const text = await readClipboard();
             if (text) loadUrl(text);
         } catch {
             urlInput.focus();

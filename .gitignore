@@ -144,3 +144,9 @@ vite.config.ts.timestamp-*
 
 # Claude Code
 .claude/
+
+# Playwright
+playwright-report/
+test-results/
+.playwright/
+playwright/.last-run.json

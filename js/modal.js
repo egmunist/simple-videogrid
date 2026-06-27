@@ -1,4 +1,4 @@
-import { extractVideoId } from './utils.js';
+import { extractVideoId, readClipboard } from './utils.js';
 import { detectService } from './videoservices.js';
 
 export function initModal(elements, { onSubmit, showToast }) {
@@ -16,7 +16,7 @@ export function initModal(elements, { onSubmit, showToast }) {
         btnPasteUrl.addEventListener('click', async (e) => {
             e.preventDefault();
             try {
-                const text = await navigator.clipboard.readText();
+                const text = await readClipboard();
                 videoUrlInput.value = text;
                 toggleClearButton();
                 videoUrlInput.focus();
