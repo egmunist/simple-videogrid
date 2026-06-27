@@ -180,9 +180,12 @@ function setClearMode(mode) {
 // Header controls
 btnShare.addEventListener('click', () => generateShareLink(toastEl));
 
-document.getElementById('btn-logout').addEventListener('click', async () => {
-    try { await fetch('/api/logout', { method: 'POST' }); } catch {}
-    window.location.href = '/login.html';
+document.getElementById('btn-logout').addEventListener('click', () => {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/api/logout';
+    document.body.appendChild(form);
+    form.submit();
 });
 
 // Edit mode toggle

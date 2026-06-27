@@ -2,38 +2,42 @@
 
 Watch multiple videos simultaneously in a customizable video grid.
 
-## Setup
+## First-time setup
 
-**1. Install dependencies:**
 ```bash
 npm install
-```
-
-**2. Start Postgres and create the database:**
-```bash
-brew services start postgresql@16
-psql postgres -c "CREATE DATABASE sleepycatviewer;"
 cp .env.example .env
 ```
 
-Edit `.env` with your database URL and a JWT secret:
+Edit `.env`:
 ```
-DATABASE_URL=postgresql://emi@localhost:5432/sleepycatviewer
-JWT_SECRET=your-secure-random-string-here
+DATABASE_URL=postgresql://your_user@localhost:5432/sleepycatviewer
+JWT_SECRET=any-random-string
 ```
 
-**3. Initialize schema and create a user:**
 ```bash
+psql postgres -c "CREATE DATABASE sleepycatviewer;"
 npm run db:init
 npm run db:create-user your@email.com yourpassword
 ```
 
-**4. Start the server:**
+## Running locally
+
 ```bash
+brew services start postgresql@16
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000` and log in.
+
+```bash
+brew services stop postgresql@16  # when done
+```
+
+**If port 3000 is already in use:**
+```bash
+lsof -ti :3000 | xargs kill
+```
 
 ## Scripts
 
@@ -44,7 +48,7 @@ Open `http://localhost:3000`.
 | `npm run lint:fix` | Auto-fix lint errors |
 | `npm test` | Run Playwright tests (headless) |
 | `npm run test:ui` | Run Playwright tests with UI |
-| `npm run db:init` | Initialize database schema |
+| `npm run db:init` | Initialize database schema via `$DATABASE_URL` |
 | `npm run db:create-user` | Create a user |
 
 ## Project structure
@@ -65,6 +69,6 @@ css/
   grid.css              Grid & slot styles
   ui.css                Components (buttons, modal, toast)
 playwright/
-  pages/GridPage.js     Page object model
-  tests/                Playwright test specs
+  pages/                Page object models
+  tests/                Test specs
 ```
