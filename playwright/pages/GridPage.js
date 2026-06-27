@@ -27,6 +27,13 @@ export class GridPage {
 
     async goto() {
         await this.page.goto('/');
+        // if redirected to login, authenticate first
+        if (this.page.url().includes('login')) {
+            await this.page.locator('#email').fill(process.env.TEST_USER_EMAIL ?? 'test@sleepycat.dev');
+            await this.page.locator('#password').fill(process.env.TEST_USER_PASSWORD ?? 'testpassword123');
+            await this.page.locator('#btn-login').click();
+            await this.page.waitForURL(url => !url.href.includes('login'));
+        }
     }
 
     async selectColumns(cols) {

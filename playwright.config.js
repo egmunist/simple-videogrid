@@ -1,12 +1,18 @@
 // @ts-check
 import { defineConfig, devices } from '@playwright/test';
 
+const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3000';
+
 export default defineConfig({
     testDir: './playwright/tests',
+    globalSetup: './playwright/global-setup.js',
     timeout: 30_000,
-    retries: 0,
+    retries: process.env.CI ? 2 : 0,
+    reporter: process.env.CI
+        ? [['github'], ['html', { open: 'never' }]]
+        : [['list'], ['html', { open: 'on-failure' }]],
     use: {
-        baseURL: 'http://localhost:3000',
+        baseURL: BASE_URL,
         headless: true,
         screenshot: 'only-on-failure',
         video: 'retain-on-failure',
@@ -18,8 +24,13 @@ export default defineConfig({
         },
     ],
     webServer: {
-        command: 'npx serve . -p 3000 --no-clipboard',
+        command: 'node server.js',
         port: 3000,
         reuseExistingServer: true,
+        env: {
+            NODE_ENV: 'test',
+            JWT_SECRET: process.env.JWT_SECRET ?? 'test-secret-for-playwright',
+            DATABASE_URL: process.env.DATABASE_URL ?? 'postgresql://localhost:5432/sleepycatviewer',
+        },
     },
 });

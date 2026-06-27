@@ -46,7 +46,7 @@ pool.query(\`
 "
 ```
 
-> Alternatively: go to **Database → Shell** tab and paste the contents of `init.sql` directly.
+> Alternatively: go to **Database → Shell** tab and paste the contents of `db/init.sql` directly.
 
 ---
 
