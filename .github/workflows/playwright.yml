@@ -12,8 +12,6 @@ jobs:
       BASE_URL: http://localhost:3000
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/sleepycatviewer
       JWT_SECRET: test-secret-for-playwright
-      TEST_USER_EMAIL: test@sleepycat.dev
-      TEST_USER_PASSWORD: testpassword123
     services:
       postgres:
         image: postgres:16

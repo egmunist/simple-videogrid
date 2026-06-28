@@ -5,7 +5,6 @@ const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3000';
 
 export default defineConfig({
     testDir: './playwright/tests',
-    globalSetup: './playwright/global-setup.js',
     timeout: 30_000,
     retries: process.env.CI ? 2 : 0,
     reporter: process.env.CI
