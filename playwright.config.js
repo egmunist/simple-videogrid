@@ -8,7 +8,12 @@ export default defineConfig({
     timeout: 30_000,
     retries: process.env.CI ? 2 : 0,
     reporter: process.env.CI
-        ? [['github'], ['html', { open: 'never' }]]
+        ? [
+            ['list'],
+            ['github'],
+            ['@estruyf/github-actions-reporter', { title: 'Playwright Results', useDetails: true }],
+            ['html', { open: 'never' }],
+          ]
         : [['list'], ['html', { open: 'on-failure' }]],
     use: {
         baseURL: BASE_URL,
