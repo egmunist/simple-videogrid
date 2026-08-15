@@ -60,4 +60,15 @@ test.describe('Registration', () => {
         await register.register('mismatch@sleepycat.test', 'supersecret123', 'differentpass');
         await register.expectError('do not match');
     });
+
+    test('server rejects registration when disabled, even via direct API call', async ({ page, db }) => {
+        await setRegisterEnabled(db, false);
+        const res = await page.request.post('/api/register', {
+            data: { email: 'bypass@sleepycat.test', password: 'supersecret123' },
+        });
+        expect(res.status()).toBe(403);
+
+        const result = await db.query('SELECT id FROM users WHERE email = $1', ['bypass@sleepycat.test']);
+        expect(result.rows).toHaveLength(0);
+    });
 });
