@@ -13,6 +13,7 @@
     "lint:fix": "eslint . --fix",
     "db:init": "psql $DATABASE_URL < db/init.sql",
     "db:create-user": "node scripts/add-user.js",
+    "db:seed-users": "node scripts/seed-users.js",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "prepare": "node -e \"if (process.env.NODE_ENV !== 'production' && process.env.CI !== 'true') { require('child_process').execSync('husky', {stdio: 'inherit'}) }\""
