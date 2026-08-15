@@ -17,8 +17,9 @@ export function initTouchSort(container, { onReorder, isDisabled }) {
         const slot = e.target.closest('.video-slot:not(.add-slot-card)');
         if (!slot) return;
 
-        // Ignore touches that start on interactive elements
-        if (e.target.closest('button, input, iframe, a, .empty-state')) return;
+        // Only start a drag from the dedicated handle — everything else on the
+        // card (buttons, iframe, links) should keep its normal touch behavior.
+        if (!e.target.closest('.btn-drag-handle')) return;
 
         const touch = e.touches[0];
         const slots = getSlots();

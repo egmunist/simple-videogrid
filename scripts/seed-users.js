@@ -5,8 +5,8 @@ require('dotenv').config();
 const bcrypt   = require('bcryptjs');
 const { Pool } = require('pg');
 
-const userCount  = parseInt(process.argv[2], 10) || 5;
-const adminCount = parseInt(process.argv[3], 10) || 2;
+const userCount  = process.argv[2] === undefined ? 5 : parseInt(process.argv[2], 10);
+const adminCount = process.argv[3] === undefined ? 2 : parseInt(process.argv[3], 10);
 const PASSWORD   = 'seedpass123';
 const RUN_ID     = Date.now();
 
