@@ -279,15 +279,23 @@ initMobileScrollbar();
     syncPauseBtn();
     setClearMode(sessionStorage.getItem(RESTORE_KEY) ? 'restore' : 'clear');
 
-    // Show logged-in email
+    // Show logged-in email and admin controls
     try {
         const res = await fetch('/api/me');
         if (res.ok) {
-            const { email } = await res.json();
+            const { email, role } = await res.json();
             const emailEl = document.getElementById('user-email');
             const badgeEl = document.getElementById('user-badge');
             if (emailEl) emailEl.textContent = email;
             if (badgeEl) { badgeEl.style.display = ''; lucide.createIcons({ nodes: [badgeEl] }); }
+
+            if (role === 'admin') {
+                const adminBtn = document.getElementById('btn-admin-panel');
+                if (adminBtn) {
+                    adminBtn.style.display = '';
+                    adminBtn.addEventListener('click', () => { window.location.href = '/admin.html'; });
+                }
+            }
         }
     } catch {}
 })();

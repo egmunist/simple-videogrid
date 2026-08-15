@@ -60,6 +60,16 @@ const loginLimiter = rateLimit({
     skipSuccessfulRequests: true,
 });
 
+const registerLimiter = rateLimit({
+    windowMs:         15 * 60 * 1000,
+    max:              10,
+    standardHeaders:  true,
+    legacyHeaders:    false,
+    message:          { error: 'Too many attempts. Please wait 15 minutes.' },
+});
+
+const PASSWORD_MIN = 8;
+
 app.use(express.json({ limit: '16kb' }));
 app.use(cookieParser());
 
@@ -73,7 +83,7 @@ function isSafeRedirect(url) {
 }
 
 // ─── Auth middleware ────────────────────────────────────────────────────────
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
     const token = req.cookies[COOKIE_NAME];
     if (!token) {
         const dest = isSafeRedirect(req.originalUrl) ? req.originalUrl : '/';
@@ -81,11 +91,23 @@ function requireAuth(req, res, next) {
     }
     try {
         req.user = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+        // Re-check disabled status on every request so a revoked account is
+        // locked out immediately instead of waiting for the JWT to expire.
+        const result = await pool.query('SELECT disabled FROM users WHERE id = $1', [req.user.id]);
+        if (!result.rows[0] || result.rows[0].disabled) {
+            res.clearCookie(COOKIE_NAME);
+            return res.redirect('/login.html');
+        }
         next();
     } catch {
         res.clearCookie(COOKIE_NAME);
         res.redirect('/login.html');
     }
+}
+
+function requireAdmin(req, res, next) {
+    if (req.user.role !== 'admin') return res.status(403).json({ error: 'Forbidden.' });
+    next();
 }
 
 // ─── API: login ─────────────────────────────────────────────────────────────
@@ -103,7 +125,7 @@ app.post('/api/login', loginLimiter, async (req, res) => {
 
     try {
         const result = await pool.query(
-            'SELECT id, email, password_hash FROM users WHERE email = $1',
+            'SELECT id, email, password_hash, role, disabled FROM users WHERE email = $1',
             [email.toLowerCase().trim()]
         );
         const user = result.rows[0];
@@ -115,10 +137,13 @@ app.post('/api/login', loginLimiter, async (req, res) => {
         if (!user || !valid) {
             return res.status(401).json({ error: 'Invalid email or password.' });
         }
+        if (user.disabled) {
+            return res.status(401).json({ error: 'Account disabled.' });
+        }
 
         // FIX: explicit algorithm prevents algorithm-confusion attacks
         const token = jwt.sign(
-            { id: user.id, email: user.email },
+            { id: user.id, email: user.email, role: user.role },
             JWT_SECRET,
             { expiresIn: '7d', algorithm: 'HS256' }
         );
@@ -126,6 +151,57 @@ app.post('/api/login', loginLimiter, async (req, res) => {
         res.json({ ok: true });
     } catch (err) {
         console.error('Login error:', err);
+        res.status(500).json({ error: 'Server error. Please try again.' });
+    }
+});
+
+// ─── API: registration ───────────────────────────────────────────────────────
+app.get('/api/register-status', async (req, res) => {
+    try {
+        const result = await pool.query("SELECT value FROM app_settings WHERE key = 'register_enabled'");
+        res.json({ enabled: result.rows[0]?.value === 'true' });
+    } catch (err) {
+        console.error('Register status error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
+
+app.post('/api/register', registerLimiter, async (req, res) => {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+        return res.status(400).json({ error: 'Email and password are required.' });
+    }
+    if (typeof password !== 'string' || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+        return res.status(400).json({ error: `Password must be ${PASSWORD_MIN}-${PASSWORD_MAX} characters.` });
+    }
+
+    try {
+        const setting = await pool.query("SELECT value FROM app_settings WHERE key = 'register_enabled'");
+        if (setting.rows[0]?.value !== 'true') {
+            return res.status(403).json({ error: 'Registration is currently disabled.' });
+        }
+
+        const hash = await bcrypt.hash(password, 12);
+        const result = await pool.query(
+            `INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'user')
+             RETURNING id, email, role`,
+            [email.toLowerCase().trim(), hash]
+        );
+        const user = result.rows[0];
+
+        const token = jwt.sign(
+            { id: user.id, email: user.email, role: user.role },
+            JWT_SECRET,
+            { expiresIn: '7d', algorithm: 'HS256' }
+        );
+        res.cookie(COOKIE_NAME, token, COOKIE_OPTS);
+        res.json({ ok: true });
+    } catch (err) {
+        if (err.code === '23505') {
+            return res.status(409).json({ error: 'Email already registered.' });
+        }
+        console.error('Register error:', err);
         res.status(500).json({ error: 'Server error. Please try again.' });
     }
 });
@@ -178,15 +254,137 @@ app.get('/api/me', (req, res) => {
     if (!token) return res.status(401).json({ error: 'Not authenticated' });
     try {
         const user = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
-        res.json({ email: user.email });
+        res.json({ email: user.email, role: user.role });
     } catch {
         res.status(401).json({ error: 'Invalid session' });
+    }
+});
+
+// ─── API: admin — user management ────────────────────────────────────────────
+app.get('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
+    try {
+        const result = await pool.query(
+            'SELECT id, email, role, disabled, created_at FROM users ORDER BY created_at ASC'
+        );
+        res.json({ users: result.rows });
+    } catch (err) {
+        console.error('Admin list users error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
+
+app.post('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+        return res.status(400).json({ error: 'Email and password are required.' });
+    }
+    if (typeof password !== 'string' || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+        return res.status(400).json({ error: `Password must be ${PASSWORD_MIN}-${PASSWORD_MAX} characters.` });
+    }
+
+    try {
+        const hash = await bcrypt.hash(password, 12);
+        const result = await pool.query(
+            `INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'user')
+             RETURNING id, email, role, disabled, created_at`,
+            [email.toLowerCase().trim(), hash]
+        );
+        res.json({ user: result.rows[0] });
+    } catch (err) {
+        if (err.code === '23505') {
+            return res.status(409).json({ error: 'Email already registered.' });
+        }
+        console.error('Admin create user error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
+
+app.put('/api/admin/users/:id/password', requireAuth, requireAdmin, async (req, res) => {
+    const { password } = req.body;
+    if (typeof password !== 'string' || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+        return res.status(400).json({ error: `Password must be ${PASSWORD_MIN}-${PASSWORD_MAX} characters.` });
+    }
+    try {
+        const hash = await bcrypt.hash(password, 12);
+        await pool.query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, req.params.id]);
+        res.json({ ok: true });
+    } catch (err) {
+        console.error('Admin change password error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
+
+app.put('/api/admin/users/:id/disable', requireAuth, requireAdmin, async (req, res) => {
+    const targetId = parseInt(req.params.id, 10);
+    if (targetId === req.user.id) {
+        return res.status(400).json({ error: 'Cannot disable your own account.' });
+    }
+    const { disabled } = req.body;
+    if (typeof disabled !== 'boolean') {
+        return res.status(400).json({ error: 'Invalid disabled value.' });
+    }
+    try {
+        await pool.query('UPDATE users SET disabled = $1 WHERE id = $2', [disabled, targetId]);
+        res.json({ ok: true });
+    } catch (err) {
+        console.error('Admin disable user error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
+
+app.delete('/api/admin/users/:id', requireAuth, requireAdmin, async (req, res) => {
+    const targetId = parseInt(req.params.id, 10);
+    if (targetId === req.user.id) {
+        return res.status(400).json({ error: 'Cannot delete your own account.' });
+    }
+    try {
+        await pool.query('DELETE FROM users WHERE id = $1', [targetId]);
+        res.json({ ok: true });
+    } catch (err) {
+        console.error('Admin delete user error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
+
+// ─── API: admin — settings ───────────────────────────────────────────────────
+app.get('/api/admin/settings', requireAuth, requireAdmin, async (req, res) => {
+    try {
+        const result = await pool.query("SELECT value FROM app_settings WHERE key = 'register_enabled'");
+        res.json({ registerEnabled: result.rows[0]?.value === 'true' });
+    } catch (err) {
+        console.error('Admin get settings error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
+
+app.put('/api/admin/settings', requireAuth, requireAdmin, async (req, res) => {
+    const { registerEnabled } = req.body;
+    if (typeof registerEnabled !== 'boolean') {
+        return res.status(400).json({ error: 'Invalid registerEnabled value.' });
+    }
+    try {
+        await pool.query(
+            `INSERT INTO app_settings (key, value) VALUES ('register_enabled', $1)
+             ON CONFLICT (key) DO UPDATE SET value = $1`,
+            [String(registerEnabled)]
+        );
+        res.json({ ok: true });
+    } catch (err) {
+        console.error('Admin update settings error:', err);
+        res.status(500).json({ error: 'Server error.' });
     }
 });
 
 // ─── Protected app page ──────────────────────────────────────────────────────
 app.get(['/', '/index.html'], requireAuth, (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// ─── Protected admin page ────────────────────────────────────────────────────
+app.get('/admin.html', requireAuth, (req, res) => {
+    if (req.user.role !== 'admin') return res.redirect('/');
+    res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
 // ─── Static files (login page, css, js, assets) ─────────────────────────────
@@ -211,6 +409,14 @@ async function initDb() {
             slots_json JSONB       NOT NULL DEFAULT '[]',
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'user';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS disabled BOOLEAN NOT NULL DEFAULT false;
+        CREATE TABLE IF NOT EXISTS app_settings (
+            key   TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        );
+        INSERT INTO app_settings (key, value) VALUES ('register_enabled', 'false')
+            ON CONFLICT (key) DO NOTHING;
     `);
     console.log('DB schema ready');
 }

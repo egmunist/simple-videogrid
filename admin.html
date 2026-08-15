@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel – SleepyCatViewer</title>
+    <meta name="theme-color" content="#06070b">
+
+    <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-neon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/ui.css">
+    <link rel="stylesheet" href="css/admin.css">
+
+    <script src="https://unpkg.com/lucide@1.18.0/dist/umd/lucide.min.js"
+            integrity="sha384-UUwTS+RNYj0wSOgt4wIqWyG4Rc/xvrqgHDg/fEwc2e6WEFUooChoVCwkcddDnMaL"
+            crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <div class="ambient-glow glow-1" aria-hidden="true"></div>
+    <div class="ambient-glow glow-2" aria-hidden="true"></div>
+    <div class="ambient-glow glow-3" aria-hidden="true"></div>
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <img src="assets/logo-neon.png" alt="SleepyCatViewer Logo">
+                </div>
+                <h1>Admin<span>Panel</span></h1>
+            </div>
+
+            <div class="controls-panel">
+                <div class="control-group">
+                    <div class="action-buttons">
+                        <a class="btn btn-secondary" href="/" id="btn-back-to-grid" title="Back to grid">
+                            <i data-lucide="arrow-left" aria-hidden="true"></i><span class="btn-label"> Back to Grid</span>
+                        </a>
+                        <button class="btn btn-secondary" id="btn-logout" title="Log out">
+                            <i data-lucide="log-out" aria-hidden="true"></i><span class="btn-label"> Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <details class="admin-section" open>
+                <summary><i data-lucide="toggle-right" aria-hidden="true"></i> Registration Settings</summary>
+                <div class="admin-section-body">
+                    <div class="setting-row">
+                        <div>
+                            <strong>Allow self-registration</strong>
+                            <p class="setting-desc">When enabled, the Register button appears on the login page.</p>
+                        </div>
+                        <button class="btn btn-secondary" id="btn-toggle-register" title="Toggle registration">
+                            <i data-lucide="toggle-left" aria-hidden="true"></i><span class="btn-label" id="register-toggle-label"> Loading…</span>
+                        </button>
+                    </div>
+                </div>
+            </details>
+
+            <details class="admin-section" open>
+                <summary><i data-lucide="users" aria-hidden="true"></i> User Management</summary>
+                <div class="admin-section-body">
+                    <div class="section-toolbar">
+                        <button class="btn btn-primary" id="btn-create-user">
+                            <i data-lucide="user-plus" aria-hidden="true"></i><span class="btn-label"> Create User</span>
+                        </button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="admin-table" id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+        </main>
+    </div>
+
+    <!-- Create User Modal -->
+    <div class="modal-overlay" id="create-user-modal" role="dialog" aria-modal="true" aria-labelledby="create-user-title">
+        <div class="modal-card">
+            <button class="modal-close-btn" id="create-user-close" aria-label="Close modal">
+                <i data-lucide="x" aria-hidden="true"></i>
+            </button>
+            <h3 id="create-user-title"><i data-lucide="user-plus" aria-hidden="true"></i> Create User</h3>
+            <p class="modal-subtitle">New users are always created with the standard "user" role.</p>
+            <form id="create-user-form">
+                <div class="input-wrapper">
+                    <input type="email" id="create-user-email" placeholder="Email" autocomplete="off" required>
+                </div>
+                <div class="input-wrapper">
+                    <input type="password" id="create-user-password" placeholder="Password (min 8 characters)" autocomplete="new-password" minlength="8" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="create-user-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal-overlay" id="password-modal" role="dialog" aria-modal="true" aria-labelledby="password-title">
+        <div class="modal-card">
+            <button class="modal-close-btn" id="password-close" aria-label="Close modal">
+                <i data-lucide="x" aria-hidden="true"></i>
+            </button>
+            <h3 id="password-title"><i data-lucide="key-round" aria-hidden="true"></i> Change Password</h3>
+            <p class="modal-subtitle" id="password-target-email"></p>
+            <form id="password-form">
+                <input type="hidden" id="password-target-id">
+                <div class="input-wrapper">
+                    <input type="password" id="password-new" placeholder="New password (min 8 characters)" autocomplete="new-password" minlength="8" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="password-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Dialog -->
+    <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal-card">
+            <h3 id="confirm-title"><i data-lucide="trash-2" class="text-danger" aria-hidden="true"></i> <span id="confirm-title-text">Delete user?</span></h3>
+            <p class="modal-subtitle" id="confirm-message">This cannot be undone.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="btn-confirm-cancel">Cancel</button>
+                <button type="button" class="btn btn-danger" id="btn-confirm-ok">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast-notification" role="status" aria-live="polite">
+        <i data-lucide="check-circle" class="toast-icon" aria-hidden="true"></i>
+        <span class="toast-msg">Done</span>
+    </div>
+
+    <script type="module" src="js/admin.js"></script>
+</body>
+
+</html>

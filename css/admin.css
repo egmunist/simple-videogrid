@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Admin Panel
+   ========================================================================== */
+.admin-main {
+    position: relative;
+    z-index: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.admin-section {
+    background: rgba(15, 17, 26, 0.75);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+}
+
+.admin-section summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    color: var(--text-main);
+}
+
+.admin-section summary::-webkit-details-marker { display: none; }
+
+.admin-section summary i {
+    width: 18px;
+    height: 18px;
+    color: var(--primary);
+}
+
+.admin-section-body {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(99, 102, 241, 0.15);
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.setting-desc {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+}
+
+.section-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.admin-table th,
+.admin-table td {
+    text-align: left;
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+    white-space: nowrap;
+}
+
+.admin-table th {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.role-badge,
+.status-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.role-badge.role-admin {
+    background: rgba(99, 102, 241, 0.15);
+    color: #a5b4fc;
+}
+
+.role-badge.role-user {
+    background: rgba(148, 163, 184, 0.15);
+    color: var(--text-muted);
+}
+
+.status-badge.status-active {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+}
+
+.status-badge.status-disabled {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+.row-actions {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.row-actions button {
+    padding: 0.4rem;
+}
+
+.row-actions button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
