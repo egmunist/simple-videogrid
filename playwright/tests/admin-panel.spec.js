@@ -20,6 +20,15 @@ test.describe('Admin panel', () => {
         await authenticatedAdminPage.waitForURL(url => url.href.includes('admin.html'));
     });
 
+    test('admin panel is not served from bfcache after logout', async ({ authenticatedAdminPage }) => {
+        const admin = new AdminPanel(authenticatedAdminPage);
+        await admin.goto();
+        await authenticatedAdminPage.locator('#btn-logout').click();
+        await authenticatedAdminPage.waitForURL(/login\.html/);
+        await authenticatedAdminPage.goBack();
+        await expect(authenticatedAdminPage).toHaveURL(/login\.html/);
+    });
+
     test('admin can toggle the registration setting', async ({ authenticatedAdminPage, db }) => {
         const admin = new AdminPanel(authenticatedAdminPage);
         await admin.goto();
