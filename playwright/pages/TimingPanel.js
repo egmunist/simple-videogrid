@@ -23,14 +23,26 @@ export class TimingPanel {
         return this.iframe.getAttribute('src');
     }
 
+    // The app scopes this key to the logged-in user (catvtv_timing_url:<email>)
+    // so it must match on the actual session's identity, not a fixed key.
+    async _storageKey() {
+        return this.page.evaluate(async (base) => {
+            const res = await fetch('/api/me');
+            const me = res.ok ? await res.json() : null;
+            return me?.email ? `${base}:${me.email}` : base;
+        }, STORAGE_KEY);
+    }
+
     async getStoredUrl() {
-        return this.page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+        const key = await this._storageKey();
+        return this.page.evaluate((k) => localStorage.getItem(k), key);
     }
 
     async setStoredUrl(value) {
+        const key = await this._storageKey();
         await this.page.evaluate(
-            ([key, val]) => localStorage.setItem(key, val),
-            [STORAGE_KEY, value]
+            ([k, val]) => localStorage.setItem(k, val),
+            [key, value]
         );
     }
 

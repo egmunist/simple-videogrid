@@ -30,19 +30,30 @@ export function initTimingPanel(showToast) {
 
     const history = [];
     let loadTimeoutId = null;
+    // Falls back to the shared key until /api/me resolves, then becomes user-scoped
+    // so logging in as a different user in the same browser doesn't inherit their URL.
+    let storageKey = STORAGE_KEY;
     const notify = (msg) => showToast?.(msg);
 
-    // Restore saved URL — self-heal if a previous invalid value was persisted
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && iframe) {
-        const savedDetection = detectService(saved);
-        if (savedDetection) {
-            iframe.src = savedDetection.getEmbedUrl(savedDetection.id);
-            urlInput.value = saved;
-        } else {
-            localStorage.removeItem(STORAGE_KEY);
+    function restoreSavedUrl() {
+        // Self-heal if a previous invalid value was persisted
+        const saved = localStorage.getItem(storageKey);
+        if (saved && iframe) {
+            const savedDetection = detectService(saved);
+            if (savedDetection) {
+                iframe.src = savedDetection.getEmbedUrl(savedDetection.id);
+                urlInput.value = saved;
+            } else {
+                localStorage.removeItem(storageKey);
+            }
         }
     }
+
+    fetch('/api/me')
+        .then(res => (res.ok ? res.json() : null))
+        .then(me => { storageKey = me?.email ? `${STORAGE_KEY}:${me.email}` : STORAGE_KEY; })
+        .catch(() => {})
+        .finally(restoreSavedUrl);
 
     function updateBackBtn() {
         if (backBtn) backBtn.disabled = history.length === 0;
@@ -75,7 +86,7 @@ export function initTimingPanel(showToast) {
 
         iframe.src = embedSrc;
         urlInput.value = target;
-        localStorage.setItem(STORAGE_KEY, target);
+        localStorage.setItem(storageKey, target);
         panel.classList.remove('minimized');
 
         clearTimeout(loadTimeoutId);
@@ -93,7 +104,7 @@ export function initTimingPanel(showToast) {
         if (!prev) return;
         iframe.src = prev;
         urlInput.value = prev;
-        localStorage.setItem(STORAGE_KEY, prev);
+        localStorage.setItem(storageKey, prev);
         updateBackBtn();
     });
 
