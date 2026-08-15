@@ -51,11 +51,11 @@
                 <div class="control-group">
                     <span class="control-label">Grid Size</span>
                     <div class="preset-input-group">
-                        <button class="btn btn-icon" id="btn-preset-minus" title="Decrease grid size" aria-label="Decrease grid size">
+                        <button class="btn btn-icon" id="btn-preset-minus" data-testid="btn-preset-minus" title="Decrease grid size" aria-label="Decrease grid size">
                             <i data-lucide="minus" aria-hidden="true"></i>
                         </button>
-                        <input type="number" id="preset-input" class="preset-input" min="1" max="16" value="4" title="Number of slots in grid">
-                        <button class="btn btn-icon" id="btn-preset-plus" title="Increase grid size" aria-label="Increase grid size">
+                        <input type="number" id="preset-input" data-testid="preset-input" class="preset-input" min="1" max="16" value="4" title="Number of slots in grid">
+                        <button class="btn btn-icon" id="btn-preset-plus" data-testid="btn-preset-plus" title="Increase grid size" aria-label="Increase grid size">
                             <i data-lucide="plus" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -66,10 +66,10 @@
                 <div class="control-group">
                     <span class="control-label">Columns</span>
                     <div class="columns-group">
-                        <button class="btn btn-column-selector" data-cols="1" title="1 column per row">1</button>
-                        <button class="btn btn-column-selector active" data-cols="2" title="2 columns per row">2</button>
-                        <button class="btn btn-column-selector" data-cols="3" title="3 columns per row">3</button>
-                        <button class="btn btn-column-selector" data-cols="4" title="4 columns per row">4</button>
+                        <button class="btn btn-column-selector" data-cols="1" data-testid="col-1" title="1 column per row">1</button>
+                        <button class="btn btn-column-selector active" data-cols="2" data-testid="col-2" title="2 columns per row">2</button>
+                        <button class="btn btn-column-selector" data-cols="3" data-testid="col-3" title="3 columns per row">3</button>
+                        <button class="btn btn-column-selector" data-cols="4" data-testid="col-4" title="4 columns per row">4</button>
                     </div>
                 </div>
 
@@ -79,22 +79,22 @@
 
                 <div class="control-group">
                     <div class="action-buttons">
-                        <button class="btn btn-secondary" id="btn-edit-mode" title="Enter edit mode to reorder cards (tap-friendly on mobile)">
+                        <button class="btn btn-secondary" id="btn-edit-mode" data-testid="btn-edit-mode" title="Enter edit mode to reorder cards (tap-friendly on mobile)">
                             <i data-lucide="arrow-up-down" aria-hidden="true"></i><span class="btn-label"> Reorder</span>
                         </button>
-                        <button class="btn btn-secondary" id="btn-pause-all" title="Pause all videos">
+                        <button class="btn btn-secondary" id="btn-pause-all" data-testid="btn-pause-all" title="Pause all videos">
                             <i data-lucide="play" aria-hidden="true"></i><span class="btn-label"> Play All</span>
                         </button>
-                        <button class="btn btn-secondary" id="btn-clear" title="Clear all videos and resets layout">
+                        <button class="btn btn-secondary" id="btn-clear" data-testid="btn-clear" title="Clear all videos and resets layout">
                             <i data-lucide="trash-2" aria-hidden="true"></i><span class="btn-label"> Clear All</span>
                         </button>
-                        <button class="btn btn-secondary" id="btn-share" title="Generate shareable URL for this wall">
+                        <button class="btn btn-secondary" id="btn-share" data-testid="btn-share" title="Generate shareable URL for this wall">
                             <i data-lucide="share-2" aria-hidden="true"></i><span class="btn-label"> Share Wall</span>
                         </button>
-                        <button class="btn btn-secondary" id="btn-admin-panel" title="Admin Panel" style="display:none">
+                        <button class="btn btn-secondary" id="btn-admin-panel" data-testid="btn-admin-panel" title="Admin Panel" style="display:none">
                             <i data-lucide="shield" aria-hidden="true"></i><span class="btn-label"> Admin</span>
                         </button>
-                        <button class="btn btn-secondary" id="btn-logout" title="Log out">
+                        <button class="btn btn-secondary" id="btn-logout" data-testid="btn-logout" title="Log out">
                             <i data-lucide="log-out" aria-hidden="true"></i><span class="btn-label"> Logout</span>
                         </button>
                         <div class="user-badge" id="user-badge" style="display:none">
@@ -117,7 +117,7 @@
         </main>
 
         <!-- Timing Frame -->
-        <div class="timing-panel" id="timing-panel">
+        <div class="timing-panel" id="timing-panel" data-testid="timing-panel">
             <div class="timing-header" id="timing-header">
                 <h3><i data-lucide="timer" aria-hidden="true"></i>Live Timing</h3>
                 <div class="timing-nav-bar">
@@ -126,17 +126,17 @@
                 </button>
                 <div class="timing-url-wrapper" id="timing-url-wrapper">
                     <i data-lucide="link" class="timing-url-icon" aria-hidden="true"></i>
-                    <input type="url" id="timing-url-input" class="timing-url-input"
+                    <input type="url" id="timing-url-input" class="timing-url-input" data-testid="timing-url-input"
                         value="https://livetiming.fiawec.com/session/"
                         placeholder="https://livetiming.fiawec.com/session/"
                         title="Live Timing URL" aria-label="Live Timing URL">
                     <button type="button" class="timing-url-btn" id="timing-url-paste" title="Paste URL">
                         <i data-lucide="clipboard" aria-hidden="true"></i>
                     </button>
-                    <button type="button" class="timing-url-btn timing-url-load" id="timing-url-load" title="Go">
+                    <button type="button" class="timing-url-btn timing-url-load" id="timing-url-load" data-testid="timing-url-load" title="Go">
                         <i data-lucide="arrow-right" aria-hidden="true"></i>
                     </button>
-                    <button type="button" class="timing-url-btn" id="timing-url-external" title="Open in new tab">
+                    <button type="button" class="timing-url-btn" id="timing-url-external" data-testid="timing-url-external" title="Open in new tab">
                         <i data-lucide="external-link" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -146,7 +146,7 @@
                 </button>
             </div>
             <div class="timing-content" id="timing-content">
-                <iframe id="timing-iframe" src="https://livetiming.fiawec.com/session/" title="Live Timing" frameborder="0"></iframe>
+                <iframe id="timing-iframe" data-testid="timing-iframe" src="https://livetiming.fiawec.com/session/" title="Live Timing" frameborder="0"></iframe>
             </div>
         </div>
 

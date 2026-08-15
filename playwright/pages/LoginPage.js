@@ -4,10 +4,10 @@ export class LoginPage {
     constructor(page) {
         this.page = page;
 
-        this.emailInput    = page.locator('#email');
-        this.passwordInput = page.locator('#password');
-        this.submitBtn     = page.locator('#btn-login');
-        this.errorMsg      = page.locator('#error-msg');
+        this.emailInput    = page.getByTestId('email');
+        this.passwordInput = page.getByTestId('password');
+        this.submitBtn     = page.getByTestId('btn-login');
+        this.errorMsg      = page.getByTestId('error-msg');
     }
 
     async goto() {

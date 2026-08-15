@@ -189,6 +189,7 @@ export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddS
         slotEl.className       = 'video-slot';
         slotEl.dataset.index   = index;
         slotEl.dataset.videoId = currentId;
+        slotEl.dataset.testid  = 'video-slot';
 
         const contentEl = slot.id === null
             ? createEmptySlot(slotEl, callbacks)
@@ -220,6 +221,7 @@ export function renderGrid(videoGrid, slots, { onOpenModal, onRemoveSlot, onAddS
         if (!addCard) {
             addCard = document.createElement('div');
             addCard.className = 'video-slot add-slot-card';
+            addCard.dataset.testid = 'add-slot-card';
             addCard.innerHTML = `
                 <div class="empty-state">
                     <div class="empty-state-icon"><i data-lucide="plus"></i></div>

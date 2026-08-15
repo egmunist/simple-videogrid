@@ -6,11 +6,11 @@ export class TimingPanel {
     constructor(page) {
         this.page = page;
 
-        this.panel       = page.locator('#timing-panel');
-        this.urlInput    = page.locator('#timing-url-input');
-        this.loadBtn     = page.locator('#timing-url-load');
-        this.externalBtn = page.locator('#timing-url-external');
-        this.iframe      = page.locator('#timing-iframe');
+        this.panel       = page.getByTestId('timing-panel');
+        this.urlInput    = page.getByTestId('timing-url-input');
+        this.loadBtn     = page.getByTestId('timing-url-load');
+        this.externalBtn = page.getByTestId('timing-url-external');
+        this.iframe      = page.getByTestId('timing-iframe');
         this.toast       = page.locator('.toast');
     }
 
