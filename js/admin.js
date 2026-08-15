@@ -11,6 +11,7 @@ const createUserModal    = document.getElementById('create-user-modal');
 const createUserForm     = document.getElementById('create-user-form');
 const createUserEmail    = document.getElementById('create-user-email');
 const createUserPassword = document.getElementById('create-user-password');
+const createUserRole     = document.getElementById('create-user-role');
 
 const passwordModal    = document.getElementById('password-modal');
 const passwordForm     = document.getElementById('password-form');
@@ -125,6 +126,7 @@ usersTableBody.addEventListener('click', async (e) => {
 btnCreateUser.addEventListener('click', () => {
     createUserEmail.value = '';
     createUserPassword.value = '';
+    createUserRole.value = 'user';
     createUserModal.classList.add('active');
     setTimeout(() => createUserEmail.focus(), 50);
 });
@@ -138,7 +140,11 @@ createUserForm.addEventListener('submit', async (e) => {
     try {
         await api('/api/admin/users', {
             method: 'POST',
-            body: JSON.stringify({ email: createUserEmail.value.trim(), password: createUserPassword.value }),
+            body: JSON.stringify({
+                email: createUserEmail.value.trim(),
+                password: createUserPassword.value,
+                role: createUserRole.value,
+            }),
         });
         toast('User created.');
         createUserModal.classList.remove('active');

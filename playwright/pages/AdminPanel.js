@@ -11,6 +11,7 @@ export class AdminPanel {
         this.createUserModal   = page.locator('#create-user-modal');
         this.createUserEmail   = page.locator('#create-user-email');
         this.createUserPassword = page.locator('#create-user-password');
+        this.createUserRole    = page.locator('#create-user-role');
         this.createUserSubmit  = page.locator('#create-user-form button[type="submit"]');
 
         this.usersTableBody    = page.locator('#users-table-body');
@@ -32,11 +33,12 @@ export class AdminPanel {
         await this.toggleRegisterBtn.click();
     }
 
-    async createUser(email, password) {
+    async createUser(email, password, role = 'user') {
         await this.createUserBtn.click();
         await expect(this.createUserModal).toHaveClass(/active/);
         await this.createUserEmail.fill(email);
         await this.createUserPassword.fill(password);
+        await this.createUserRole.selectOption(role);
         await this.createUserSubmit.click();
     }
 

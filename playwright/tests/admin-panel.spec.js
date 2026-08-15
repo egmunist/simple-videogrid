@@ -71,6 +71,35 @@ test.describe('Admin panel', () => {
         expect(result.rows).toHaveLength(0);
     });
 
+    test('admin can create a new user with the admin role', async ({ authenticatedAdminPage, db }) => {
+        const admin = new AdminPanel(authenticatedAdminPage);
+        await admin.goto();
+
+        const email = `newadmin-${Date.now()}@sleepycat.test`;
+        await admin.createUser(email, 'supersecret123', 'admin');
+        await admin.expectToastVisible('created');
+        await expect(admin.row(email)).toContainText('admin');
+
+        const result = await db.query('SELECT role FROM users WHERE email = $1', [email]);
+        expect(result.rows[0].role).toBe('admin');
+
+        await db.query('DELETE FROM users WHERE email = $1', [email]);
+    });
+
+    test('create-user role defaults to "user" when left unchanged', async ({ authenticatedAdminPage, db }) => {
+        const admin = new AdminPanel(authenticatedAdminPage);
+        await admin.goto();
+
+        const email = `defaultrole-${Date.now()}@sleepycat.test`;
+        await admin.createUser(email, 'supersecret123');
+        await admin.expectToastVisible('created');
+
+        const result = await db.query('SELECT role FROM users WHERE email = $1', [email]);
+        expect(result.rows[0].role).toBe('user');
+
+        await db.query('DELETE FROM users WHERE email = $1', [email]);
+    });
+
     test('admin cannot disable or delete their own account', async ({ authenticatedAdminPage, testAdmin }) => {
         const admin = new AdminPanel(authenticatedAdminPage);
         await admin.goto();
@@ -143,5 +172,18 @@ test.describe('Admin panel', () => {
 
         const deleteRes = await authenticatedAdminPage.request.delete(`/api/admin/users/${id}`);
         expect(deleteRes.status()).toBe(400);
+    });
+
+    test('arbitrary role values sent via direct API call fall back to "user"', async ({ authenticatedAdminPage, db }) => {
+        const email = `roleinject-${Date.now()}@sleepycat.test`;
+        const res = await authenticatedAdminPage.request.post('/api/admin/users', {
+            data: { email, password: 'supersecret123', role: 'superadmin' },
+        });
+        expect(res.ok()).toBeTruthy();
+
+        const result = await db.query('SELECT role FROM users WHERE email = $1', [email]);
+        expect(result.rows[0].role).toBe('user');
+
+        await db.query('DELETE FROM users WHERE email = $1', [email]);
     });
 });

@@ -278,6 +278,7 @@ app.get('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
 
 app.post('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
     const { email, password } = req.body;
+    const role = req.body.role === 'admin' ? 'admin' : 'user';
 
     if (!email || !password) {
         return res.status(400).json({ error: 'Email and password are required.' });
@@ -289,9 +290,9 @@ app.post('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
     try {
         const hash = await bcrypt.hash(password, 12);
         const result = await pool.query(
-            `INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'user')
+            `INSERT INTO users (email, password_hash, role) VALUES ($1, $2, $3)
              RETURNING id, email, role, disabled, created_at`,
-            [email.toLowerCase().trim(), hash]
+            [email.toLowerCase().trim(), hash, role]
         );
         res.json({ user: result.rows[0] });
     } catch (err) {
