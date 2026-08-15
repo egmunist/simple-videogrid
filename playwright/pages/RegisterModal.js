@@ -4,14 +4,14 @@ export class RegisterModal {
     constructor(page) {
         this.page = page;
 
-        this.registerLink    = page.locator('#register-link');
-        this.openLink        = page.locator('#open-register');
-        this.overlay         = page.locator('#register-modal');
-        this.emailInput      = page.locator('#reg-email');
-        this.passwordInput   = page.locator('#reg-password');
-        this.confirmInput    = page.locator('#reg-password-confirm');
-        this.submitBtn       = page.locator('#btn-register');
-        this.errorMsg        = page.locator('#register-error-msg');
+        this.registerLink    = page.getByTestId('register-link');
+        this.openLink        = page.getByTestId('open-register');
+        this.overlay         = page.getByTestId('register-modal');
+        this.emailInput      = page.getByTestId('reg-email');
+        this.passwordInput   = page.getByTestId('reg-password');
+        this.confirmInput    = page.getByTestId('reg-password-confirm');
+        this.submitBtn       = page.getByTestId('btn-register');
+        this.errorMsg        = page.getByTestId('register-error-msg');
     }
 
     async open() {

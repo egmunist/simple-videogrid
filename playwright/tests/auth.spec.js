@@ -26,14 +26,14 @@ test.describe('Authentication', () => {
         await login.expectError('required');
     });
 
-    test('logs in with valid credentials and redirects to grid', async ({ page, testUser }) => {
+    test('logs in with valid credentials and redirects to grid @smoke', async ({ page, testUser }) => {
         const login = new LoginPage(page);
         await login.goto();
         await login.login(testUser.email, testUser.password);
         await login.expectRedirectedToGrid();
     });
 
-    test('authenticated user sees the grid', async ({ authenticatedPage }) => {
+    test('authenticated user sees the grid @smoke', async ({ authenticatedPage }) => {
         const grid = new GridPage(authenticatedPage);
         await expect(grid.columnButtons).toHaveCount(4);
         await grid.expectColumnActive(2);

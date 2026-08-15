@@ -6,23 +6,24 @@ export class GridPage {
 
         // Column selector
         this.columnButtons   = page.locator('.btn-column-selector');
-        this.columnButton    = (cols) => page.locator(`.btn-column-selector[data-cols="${cols}"]`);
+        this.columnButton    = (cols) => page.getByTestId(`col-${cols}`);
 
         // Grid size controls
-        this.gridSizeDecBtn  = page.locator('button[aria-label="Decrease grid size"], .btn-grid-size-dec');
-        this.gridSizeIncBtn  = page.locator('button[aria-label="Increase grid size"], .btn-grid-size-inc');
-        this.gridSizeDisplay = page.locator('#grid-size-display, .grid-size-display');
+        this.gridSizeDecBtn  = page.getByTestId('btn-preset-minus');
+        this.gridSizeIncBtn  = page.getByTestId('btn-preset-plus');
+        this.gridSizeInput   = page.getByTestId('preset-input');
 
         // Toolbar actions
-        this.reorderBtn      = page.locator('#btn-reorder, button:has-text("Reorder")');
-        this.pauseAllBtn     = page.locator('#btn-pause-all, button:has-text("Pause All")');
-        this.clearAllBtn     = page.locator('#btn-clear-all, button:has-text("Clear All")');
-        this.shareWallBtn    = page.locator('#btn-share, button:has-text("Share Wall")');
+        this.reorderBtn      = page.getByTestId('btn-edit-mode');
+        this.pauseAllBtn     = page.getByTestId('btn-pause-all');
+        this.clearAllBtn     = page.getByTestId('btn-clear');
+        this.shareWallBtn    = page.getByTestId('btn-share');
+        this.adminPanelBtn   = page.getByTestId('btn-admin-panel');
+        this.logoutBtn       = page.getByTestId('btn-logout');
 
         // Grid slots
-        this.videoSlots      = page.locator('.video-slot');
-        this.emptySlots      = page.locator('.video-slot .empty-slot, .slot-empty');
-        this.addSlotBtn      = page.locator('.slot-add, .add-slot-btn, text=Add New Slot');
+        this.videoSlots      = page.getByTestId('video-slot');
+        this.addSlotCard     = page.getByTestId('add-slot-card');
     }
 
     async goto() {

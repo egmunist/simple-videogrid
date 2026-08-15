@@ -4,25 +4,25 @@ export class AdminPanel {
     constructor(page) {
         this.page = page;
 
-        this.toggleRegisterBtn = page.locator('#btn-toggle-register');
-        this.registerLabel     = page.locator('#register-toggle-label');
+        this.toggleRegisterBtn = page.getByTestId('btn-toggle-register');
+        this.registerLabel     = page.getByTestId('register-toggle-label');
 
-        this.createUserBtn     = page.locator('#btn-create-user');
-        this.createUserModal   = page.locator('#create-user-modal');
-        this.createUserEmail   = page.locator('#create-user-email');
-        this.createUserPassword = page.locator('#create-user-password');
-        this.createUserRole    = page.locator('#create-user-role');
-        this.createUserSubmit  = page.locator('#create-user-form button[type="submit"]');
+        this.createUserBtn     = page.getByTestId('btn-create-user');
+        this.createUserModal   = page.getByTestId('create-user-modal');
+        this.createUserEmail   = page.getByTestId('create-user-email');
+        this.createUserPassword = page.getByTestId('create-user-password');
+        this.createUserRole    = page.getByTestId('create-user-role');
+        this.createUserSubmit  = page.getByTestId('create-user-submit');
 
-        this.usersTableBody    = page.locator('#users-table-body');
+        this.usersTableBody    = page.getByTestId('users-table-body');
 
-        this.confirmOkBtn      = page.locator('#btn-confirm-ok');
+        this.confirmOkBtn      = page.getByTestId('btn-confirm-ok');
 
-        this.passwordModal     = page.locator('#password-modal');
-        this.passwordNew       = page.locator('#password-new');
-        this.passwordSubmit    = page.locator('#password-form button[type="submit"]');
+        this.passwordModal     = page.getByTestId('password-modal');
+        this.passwordNew       = page.getByTestId('password-new');
+        this.passwordSubmit    = page.getByTestId('password-submit');
 
-        this.toast              = page.locator('#toast-notification');
+        this.toast              = page.getByTestId('toast-notification');
     }
 
     async goto() {

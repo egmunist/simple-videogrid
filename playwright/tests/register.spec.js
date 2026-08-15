@@ -23,7 +23,7 @@ test.describe('Registration', () => {
         await register.expectHidden();
     });
 
-    test('register link is visible and completes registration when enabled', async ({ page, db }) => {
+    test('register link is visible and completes registration when enabled @smoke', async ({ page, db }) => {
         await setRegisterEnabled(db, true);
         const login = new LoginPage(page);
         const register = new RegisterModal(page);

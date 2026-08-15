@@ -5,6 +5,40 @@ on:
     branches: ['**']
 
 jobs:
+  smoke:
+    name: Playwright Smoke
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: http://localhost:3000
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/sleepycatviewer
+      JWT_SECRET: test-secret-for-playwright
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: sleepycatviewer
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Initialize database schema
+        run: npm run db:init
+      - run: npx playwright install --with-deps chromium
+      - name: Run smoke subset against ${{ env.BASE_URL }}
+        run: npm run test:smoke
+
   playwright:
     name: Playwright Tests
     runs-on: ubuntu-latest

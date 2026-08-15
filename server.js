@@ -50,6 +50,10 @@ app.use(helmet({
 }));
 
 // ─── Rate limiting ────────────────────────────────────────────────────────────
+// Test runs share one IP across parallel Playwright workers, so the real
+// per-IP limiter would make workers trip each other's limit — skip it there.
+const isTestEnv = process.env.NODE_ENV === 'test';
+
 // FIX: brute force — max 10 login attempts per 15 min per IP
 const loginLimiter = rateLimit({
     windowMs:         15 * 60 * 1000,
@@ -58,6 +62,7 @@ const loginLimiter = rateLimit({
     legacyHeaders:    false,
     message:          { error: 'Too many login attempts. Please wait 15 minutes.' },
     skipSuccessfulRequests: true,
+    skip:             () => isTestEnv,
 });
 
 const registerLimiter = rateLimit({
@@ -66,6 +71,7 @@ const registerLimiter = rateLimit({
     standardHeaders:  true,
     legacyHeaders:    false,
     message:          { error: 'Too many attempts. Please wait 15 minutes.' },
+    skip:             () => isTestEnv,
 });
 
 const PASSWORD_MIN = 8;

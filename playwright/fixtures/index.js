@@ -4,6 +4,8 @@ import { testUserFixture }               from './test-user.js';
 import { testAdminFixture }              from './test-admin.js';
 import { authenticatedPageFixture }      from './authenticated-page.js';
 import { authenticatedAdminPageFixture } from './authenticated-admin-page.js';
+import { fastAuthenticatedPageFixture }      from './fast-authenticated-page.js';
+import { fastAuthenticatedAdminPageFixture } from './fast-authenticated-admin-page.js';
 
 export const test = base.extend({
     ...dbFixture,
@@ -11,6 +13,8 @@ export const test = base.extend({
     ...testAdminFixture,
     ...authenticatedPageFixture,
     ...authenticatedAdminPageFixture,
+    ...fastAuthenticatedPageFixture,
+    ...fastAuthenticatedAdminPageFixture,
 });
 
 export { expect };

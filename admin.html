@@ -43,7 +43,7 @@
                         <a class="btn btn-secondary" href="/" id="btn-back-to-grid" title="Back to grid">
                             <i data-lucide="arrow-left" aria-hidden="true"></i><span class="btn-label"> Back to Grid</span>
                         </a>
-                        <button class="btn btn-secondary" id="btn-logout" title="Log out">
+                        <button class="btn btn-secondary" id="btn-logout" data-testid="btn-logout" title="Log out">
                             <i data-lucide="log-out" aria-hidden="true"></i><span class="btn-label"> Logout</span>
                         </button>
                     </div>
@@ -60,8 +60,8 @@
                             <strong>Allow self-registration</strong>
                             <p class="setting-desc">When enabled, the Register button appears on the login page.</p>
                         </div>
-                        <button class="btn btn-secondary" id="btn-toggle-register" title="Toggle registration">
-                            <i data-lucide="toggle-left" aria-hidden="true"></i><span class="btn-label" id="register-toggle-label"> Loading…</span>
+                        <button class="btn btn-secondary" id="btn-toggle-register" data-testid="btn-toggle-register" title="Toggle registration">
+                            <i data-lucide="toggle-left" aria-hidden="true"></i><span class="btn-label" id="register-toggle-label" data-testid="register-toggle-label"> Loading…</span>
                         </button>
                     </div>
                 </div>
@@ -71,7 +71,7 @@
                 <summary><i data-lucide="users" aria-hidden="true"></i> User Management</summary>
                 <div class="admin-section-body">
                     <div class="section-toolbar">
-                        <button class="btn btn-primary" id="btn-create-user">
+                        <button class="btn btn-primary" id="btn-create-user" data-testid="btn-create-user">
                             <i data-lucide="user-plus" aria-hidden="true"></i><span class="btn-label"> Create User</span>
                         </button>
                     </div>
@@ -86,7 +86,7 @@
                                     <th>Actions</th>
                                 </tr>
                             </thead>
-                            <tbody id="users-table-body"></tbody>
+                            <tbody id="users-table-body" data-testid="users-table-body"></tbody>
                         </table>
                     </div>
                 </div>
@@ -95,7 +95,7 @@
     </div>
 
     <!-- Create User Modal -->
-    <div class="modal-overlay" id="create-user-modal" role="dialog" aria-modal="true" aria-labelledby="create-user-title">
+    <div class="modal-overlay" id="create-user-modal" data-testid="create-user-modal" role="dialog" aria-modal="true" aria-labelledby="create-user-title">
         <div class="modal-card">
             <button class="modal-close-btn" id="create-user-close" aria-label="Close modal">
                 <i data-lucide="x" aria-hidden="true"></i>
@@ -104,27 +104,27 @@
             <p class="modal-subtitle">Choose a role for the new account.</p>
             <form id="create-user-form">
                 <div class="input-wrapper">
-                    <input type="email" id="create-user-email" placeholder="Email" autocomplete="off" required>
+                    <input type="email" id="create-user-email" data-testid="create-user-email" placeholder="Email" autocomplete="off" required>
                 </div>
                 <div class="input-wrapper">
-                    <input type="password" id="create-user-password" placeholder="Password (min 8 characters)" autocomplete="new-password" minlength="8" required>
+                    <input type="password" id="create-user-password" data-testid="create-user-password" placeholder="Password (min 8 characters)" autocomplete="new-password" minlength="8" required>
                 </div>
                 <div class="input-wrapper">
-                    <select id="create-user-role">
+                    <select id="create-user-role" data-testid="create-user-role">
                         <option value="user" selected>User</option>
                         <option value="admin">Admin</option>
                     </select>
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" id="create-user-cancel">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Create</button>
+                    <button type="submit" class="btn btn-primary" data-testid="create-user-submit">Create</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Change Password Modal -->
-    <div class="modal-overlay" id="password-modal" role="dialog" aria-modal="true" aria-labelledby="password-title">
+    <div class="modal-overlay" id="password-modal" data-testid="password-modal" role="dialog" aria-modal="true" aria-labelledby="password-title">
         <div class="modal-card">
             <button class="modal-close-btn" id="password-close" aria-label="Close modal">
                 <i data-lucide="x" aria-hidden="true"></i>
@@ -134,11 +134,11 @@
             <form id="password-form">
                 <input type="hidden" id="password-target-id">
                 <div class="input-wrapper">
-                    <input type="password" id="password-new" placeholder="New password (min 8 characters)" autocomplete="new-password" minlength="8" required>
+                    <input type="password" id="password-new" data-testid="password-new" placeholder="New password (min 8 characters)" autocomplete="new-password" minlength="8" required>
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" id="password-cancel">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Update Password</button>
+                    <button type="submit" class="btn btn-primary" data-testid="password-submit">Update Password</button>
                 </div>
             </form>
         </div>
@@ -151,13 +151,13 @@
             <p class="modal-subtitle" id="confirm-message">This cannot be undone.</p>
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" id="btn-confirm-cancel">Cancel</button>
-                <button type="button" class="btn btn-danger" id="btn-confirm-ok">Delete</button>
+                <button type="button" class="btn btn-danger" id="btn-confirm-ok" data-testid="btn-confirm-ok">Delete</button>
             </div>
         </div>
     </div>
 
     <!-- Toast Notification -->
-    <div class="toast" id="toast-notification" role="status" aria-live="polite">
+    <div class="toast" id="toast-notification" data-testid="toast-notification" role="status" aria-live="polite">
         <i data-lucide="check-circle" class="toast-icon" aria-hidden="true"></i>
         <span class="toast-msg">Done</span>
     </div>
