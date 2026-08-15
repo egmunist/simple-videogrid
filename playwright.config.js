@@ -6,6 +6,8 @@ const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3000';
 export default defineConfig({
     testDir: './playwright/tests',
     timeout: 30_000,
+    // single Express server + shared login rate limiter — parallel workers race each other
+    workers: 1,
     retries: process.env.CI ? 2 : 0,
     reporter: process.env.CI
         ? [
