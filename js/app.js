@@ -48,7 +48,10 @@ function render() {
                 }
             } catch (err) {
                 console.error('Clipboard error:', err);
-                showToast(toastEl, 'Could not access clipboard. Use the add video button instead.');
+                // Programmatic clipboard read can be blocked by browser permissions —
+                // fall back to the modal so the user can paste natively (Ctrl/Cmd+V).
+                showToast(toastEl, 'Could not read clipboard automatically. Paste your URL below.');
+                modal.open(index, null);
             }
         },
         onReorder:    (from, to) => {
@@ -266,7 +269,7 @@ function initMobileScrollbar() {
 }
 
 // Init
-initTimingPanel();
+initTimingPanel((msg) => showToast(toastEl, msg));
 initFullscreenPerf();
 initMobileScrollbar();
 (async () => {

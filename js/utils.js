@@ -7,7 +7,8 @@ export { extractVideoId };
 export async function readClipboard() {
     if (navigator.clipboard?.readText) {
         try {
-            return await navigator.clipboard.readText();
+            const text = await navigator.clipboard.readText();
+            if (text) return text;
         } catch {
             // Firefox may throw — fall through to execCommand
         }
@@ -20,6 +21,7 @@ export async function readClipboard() {
     document.execCommand('paste');
     const text = el.value;
     document.body.removeChild(el);
+    if (!text) throw new Error('Clipboard is empty or inaccessible');
     return text;
 }
 

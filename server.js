@@ -40,7 +40,7 @@ app.use(helmet({
             styleSrc:    ["'self'", 'https://fonts.googleapis.com', "'unsafe-inline'"],
             fontSrc:     ['https://fonts.gstatic.com'],
             frameSrc:    ["'self'", 'https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https:'],
-            connectSrc:  ["'self'", 'https://noembed.com'],
+            connectSrc:  ["'self'", 'https://noembed.com', 'https://unpkg.com'],
             imgSrc:      ["'self'", 'data:'],
             objectSrc:   ["'none'"],
             baseUri:     ["'self'"],
