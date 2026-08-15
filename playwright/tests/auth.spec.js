@@ -43,4 +43,11 @@ test.describe('Authentication', () => {
         await page.goto('/');
         await expect(page).toHaveURL(/login\.html/);
     });
+
+    test('protected pages are not served from bfcache after logout', async ({ authenticatedPage }) => {
+        await authenticatedPage.locator('#btn-logout').click();
+        await authenticatedPage.waitForURL(/login\.html/);
+        await authenticatedPage.goBack();
+        await expect(authenticatedPage).toHaveURL(/login\.html/);
+    });
 });

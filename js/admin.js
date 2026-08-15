@@ -168,10 +168,13 @@ passwordForm.addEventListener('submit', async (e) => {
 });
 
 // ─── Registration toggle ─────────────────────────────────────────────────
+// lucide.createIcons() replaces <i data-lucide> elements with <svg> document-wide
+// (its "nodes" option isn't scoped in this version), so a concurrent render
+// elsewhere may have already swapped this button's icon by the time we get here.
 function renderRegisterToggle() {
     regToggleLabel.textContent = registerEnabled ? ' Enabled' : ' Disabled';
-    const icon = btnToggleReg.querySelector('i');
-    icon.setAttribute('data-lucide', registerEnabled ? 'toggle-right' : 'toggle-left');
+    btnToggleReg.querySelector('i, svg').outerHTML =
+        `<i data-lucide="${registerEnabled ? 'toggle-right' : 'toggle-left'}" aria-hidden="true"></i>`;
     lucide.createIcons({ nodes: [btnToggleReg] });
 }
 

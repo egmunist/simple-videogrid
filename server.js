@@ -84,6 +84,9 @@ function isSafeRedirect(url) {
 
 // ─── Auth middleware ────────────────────────────────────────────────────────
 async function requireAuth(req, res, next) {
+    // Prevent bfcache/disk-cache from serving an authenticated page after logout
+    // (e.g. hitting the browser Back button would otherwise show stale protected content).
+    res.set('Cache-Control', 'no-store');
     const token = req.cookies[COOKIE_NAME];
     if (!token) {
         const dest = isSafeRedirect(req.originalUrl) ? req.originalUrl : '/';

@@ -17,6 +17,10 @@ export class AdminPanel {
 
         this.confirmOkBtn      = page.locator('#btn-confirm-ok');
 
+        this.passwordModal     = page.locator('#password-modal');
+        this.passwordNew       = page.locator('#password-new');
+        this.passwordSubmit    = page.locator('#password-form button[type="submit"]');
+
         this.toast              = page.locator('#toast-notification');
     }
 
@@ -47,6 +51,13 @@ export class AdminPanel {
     async deleteUser(email) {
         await this.row(email).locator('.btn-delete-user').click();
         await this.confirmOkBtn.click();
+    }
+
+    async changePassword(email, newPassword) {
+        await this.row(email).locator('.btn-password').click();
+        await expect(this.passwordModal).toHaveClass(/active/);
+        await this.passwordNew.fill(newPassword);
+        await this.passwordSubmit.click();
     }
 
     async expectToastVisible(text) {

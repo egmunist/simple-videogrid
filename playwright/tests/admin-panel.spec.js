@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures/index.js';
 import { AdminPanel } from '../pages/AdminPanel.js';
+import { LoginPage } from '../pages/LoginPage.js';
 
 test.describe('Admin panel', () => {
     test('non-admin is redirected away from /admin.html', async ({ authenticatedPage }) => {
@@ -17,6 +18,15 @@ test.describe('Admin panel', () => {
         await expect(btn).toBeVisible();
         await btn.click();
         await authenticatedAdminPage.waitForURL(url => url.href.includes('admin.html'));
+    });
+
+    test('admin panel is not served from bfcache after logout', async ({ authenticatedAdminPage }) => {
+        const admin = new AdminPanel(authenticatedAdminPage);
+        await admin.goto();
+        await authenticatedAdminPage.locator('#btn-logout').click();
+        await authenticatedAdminPage.waitForURL(/login\.html/);
+        await authenticatedAdminPage.goBack();
+        await expect(authenticatedAdminPage).toHaveURL(/login\.html/);
     });
 
     test('admin can toggle the registration setting', async ({ authenticatedAdminPage, db }) => {
@@ -68,5 +78,70 @@ test.describe('Admin panel', () => {
         const row = admin.row(testAdmin.email);
         await expect(row.locator('.btn-toggle-disable')).toBeDisabled();
         await expect(row.locator('.btn-delete-user')).toBeDisabled();
+    });
+
+    test('admin can change a user\'s password and they can log in with it', async ({ authenticatedAdminPage, page, testUser }) => {
+        const admin = new AdminPanel(authenticatedAdminPage);
+        await admin.goto();
+
+        await admin.changePassword(testUser.email, 'brandnewpass123');
+        await admin.expectToastVisible('updated');
+
+        const login = new LoginPage(page);
+        await login.goto();
+        await login.login(testUser.email, 'brandnewpass123');
+        await login.expectRedirectedToGrid();
+    });
+
+    test('creating a user with a duplicate email shows an error', async ({ authenticatedAdminPage, testUser }) => {
+        const admin = new AdminPanel(authenticatedAdminPage);
+        await admin.goto();
+
+        await admin.createUser(testUser.email, 'supersecret123');
+        await admin.expectToastVisible('already registered');
+    });
+
+    test('a disabled user is logged out immediately on their next request', async ({ browser, authenticatedAdminPage, testUser }) => {
+        const admin = new AdminPanel(authenticatedAdminPage);
+        await admin.goto();
+
+        const userContext = await browser.newContext();
+        const userPage = await userContext.newPage();
+        const login = new LoginPage(userPage);
+        await login.goto();
+        await login.login(testUser.email, testUser.password);
+        await login.expectRedirectedToGrid();
+
+        await admin.disableUser(testUser.email);
+        await admin.expectToastVisible('disabled');
+
+        await userPage.goto('/');
+        await userPage.waitForURL(url => url.href.includes('login'));
+
+        await userContext.close();
+    });
+
+    test('non-admin API requests to /api/admin/users are rejected', async ({ authenticatedPage }) => {
+        const res = await authenticatedPage.request.get('/api/admin/users');
+        expect(res.status()).toBe(403);
+    });
+
+    test('unauthenticated API requests to /api/admin/users are rejected', async ({ page }) => {
+        const res = await page.request.get('/api/admin/users', { maxRedirects: 0 });
+        expect(res.status()).toBe(302);
+        expect(res.headers().location).toContain('login');
+    });
+
+    test('server rejects self-disable and self-delete even via direct API call', async ({ authenticatedAdminPage, testAdmin, db }) => {
+        const idResult = await db.query('SELECT id FROM users WHERE email = $1', [testAdmin.email]);
+        const id = idResult.rows[0].id;
+
+        const disableRes = await authenticatedAdminPage.request.put(`/api/admin/users/${id}/disable`, {
+            data: { disabled: true },
+        });
+        expect(disableRes.status()).toBe(400);
+
+        const deleteRes = await authenticatedAdminPage.request.delete(`/api/admin/users/${id}`);
+        expect(deleteRes.status()).toBe(400);
     });
 });
