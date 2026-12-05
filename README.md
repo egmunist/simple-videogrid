@@ -2,6 +2,9 @@
 
 Watch multiple videos simultaneously in a customizable video grid.
 
+<img width="3228" height="1838" alt="image" src="https://github.com/user-attachments/assets/796121b0-e692-44c7-a2e4-c8cbb03a3441" />
+
+
 ## First-time setup
 
 ```bash
